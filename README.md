@@ -4,7 +4,13 @@ Plugin para FacturaScripts 2026.3 que permite crear hojas de ruta de transporte 
 
 ## Instalacion
 
-Descarga `RutaQR.zip` desde este repositorio e instalalo en FacturaScripts:
+Descarga el repositorio como ZIP desde GitHub:
+
+```text
+Code -> Download ZIP
+```
+
+Ese ZIP es el instalable del plugin. Subelo directamente en FacturaScripts:
 
 ```text
 Administracion -> Plugins -> Anadir plugin
@@ -14,8 +20,8 @@ Despues activa el plugin desde el gestor de plugins.
 
 ## Contenido del repositorio
 
-- `RutaQR/`: codigo fuente del plugin.
-- `RutaQR.zip`: paquete instalable.
+- `Controller/`, `Model/`, `Table/`, `XMLView/`, `Lib/`: codigo fuente del plugin.
+- `facturascripts.ini`: manifiesto del plugin.
 - `plugin.md`: especificacion funcional y tecnica completa.
 
 El core de FacturaScripts se usa solo como referencia local de desarrollo y queda excluido del repositorio mediante `.gitignore`.
@@ -37,4 +43,3 @@ El core de FacturaScripts se usa solo como referencia local de desarrollo y qued
 - PHP objetivo: 8.4.22
 
 El plugin reutiliza librerias incluidas en FacturaScripts para QR, PDF y correo.
-

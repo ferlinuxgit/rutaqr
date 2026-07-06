@@ -15,9 +15,9 @@ MyFiles/
 Dinamic/
 node_modules/
 vendor/
+*.zip
 
 # Logs/cache/temp
 *.log
 *.tmp
 *.cache
-
