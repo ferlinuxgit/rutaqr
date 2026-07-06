@@ -152,6 +152,23 @@ class RutaQR extends ModelClass
             ]);
     }
 
+    public function refreshQrUrl(): bool
+    {
+        if (empty($this->codigo)) {
+            return $this->ensureCodeAndQr();
+        }
+
+        $this->downloadToken();
+        $this->qr = $this->pdfDownloadUrl();
+
+        return static::table()
+            ->whereEq(static::primaryColumn(), $this->id)
+            ->update([
+                'qr_token' => $this->qr_token,
+                'qr' => $this->qr,
+            ]);
+    }
+
     public function setPdfPath(string $relativePath): bool
     {
         $this->pdf = $relativePath;

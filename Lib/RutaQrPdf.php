@@ -23,8 +23,7 @@ class RutaQrPdf
 
     public function generate(RutaQR $service): string
     {
-        if ((empty($service->codigo) || empty($service->qr) || empty($service->qr_token))
-            && false === $service->ensureCodeAndQr()) {
+        if (false === $service->refreshQrUrl()) {
             Tools::log()->error('record-save-error');
             return '';
         }

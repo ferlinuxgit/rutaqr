@@ -40,6 +40,7 @@ El core de FacturaScripts se usa solo como referencia local de desarrollo y qued
 Al escanear el QR impreso en el PDF se descarga ese mismo PDF mediante `DownloadRutaQR?code=...&token=...`.
 
 Para que el QR funcione desde un movil, la URL del sitio configurada en FacturaScripts debe apuntar al dominio real accesible por el conductor.
+Si se cambia esa URL despues de crear hojas, hay que usar `Regenerar PDF` para que el QR se reconstruya con el dominio nuevo.
 
 ## Compatibilidad
 
