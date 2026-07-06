@@ -75,7 +75,7 @@ class RutaQrPdf
 
         $pdf->ezText('<b>No Servicio:</b> ' . $this->clean($service->codigo), 11);
         $pdf->ezText('<b>Fecha:</b> ' . $this->clean($service->fecha), 11);
-        $pdf->ezText('<b>QR:</b> ' . $this->clean($service->qr), 8);
+        $pdf->ezText('<b>QR:</b> escanear para descargar este PDF', 8);
         $pdf->ezText("\n");
 
         $this->section($pdf, 'DATOS DEL VEHICULO', [
