@@ -4,7 +4,7 @@ namespace FacturaScripts\Plugins\RutaQR\Lib;
 
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Validator;
-use FacturaScripts\Dinamic\Lib\Email\NewMail;
+use FacturaScripts\Core\Lib\Email\NewMail;
 use FacturaScripts\Dinamic\Model\RutaQR;
 use Throwable;
 
