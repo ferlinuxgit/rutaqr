@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view>
+    <columns>
+        <group name="status" title="status" numcolumns="12">
+            <column name="code" title="code" numcolumns="2" order="100">
+                <widget type="text" fieldname="codigo" icon="fa-solid fa-hashtag" readonly="true"/>
+            </column>
+            <column name="date" title="date" numcolumns="2" order="110">
+                <widget type="date" fieldname="fecha" required="true"/>
+            </column>
+            <column name="sent" title="sent" numcolumns="2" order="120">
+                <widget type="checkbox" fieldname="enviado" readonly="true"/>
+            </column>
+            <column name="send-date" title="send-date" numcolumns="3" order="130">
+                <widget type="datetime" fieldname="fecha_envio" readonly="true"/>
+            </column>
+            <column name="pdf" title="pdf" numcolumns="3" order="140">
+                <widget type="text" fieldname="pdf" readonly="true"/>
+            </column>
+            <column name="qr" title="qr" numcolumns="12" order="150">
+                <widget type="text" fieldname="qr" readonly="true"/>
+            </column>
+        </group>
+        <group name="vehicle" title="vehicle" numcolumns="12">
+            <column name="license-plate" title="license-plate" numcolumns="3" order="100">
+                <widget type="text" fieldname="matricula" maxlength="20" required="true" icon="fa-solid fa-bus"/>
+            </column>
+        </group>
+        <group name="companies" title="companies" numcolumns="12">
+            <column name="carrier-company" title="carrier-company" numcolumns="4" order="100">
+                <widget type="text" fieldname="empresa_transportista" maxlength="150" required="true"/>
+            </column>
+            <column name="carrier-tax-id" title="carrier-tax-id" numcolumns="2" order="110">
+                <widget type="text" fieldname="cif_transportista" maxlength="20" required="true"/>
+            </column>
+            <column name="contracting-company" title="contracting-company" numcolumns="4" order="120">
+                <widget type="text" fieldname="empresa_contratante" maxlength="150" required="true"/>
+            </column>
+            <column name="contracting-tax-id" title="contracting-tax-id" numcolumns="2" order="130">
+                <widget type="text" fieldname="cif_contratante" maxlength="20" required="true"/>
+            </column>
+        </group>
+        <group name="route" title="route" numcolumns="12">
+            <column name="departure-place" title="departure-place" numcolumns="6" order="100">
+                <widget type="text" fieldname="lugar_salida" maxlength="150" required="true"/>
+            </column>
+            <column name="destination-place" title="destination-place" numcolumns="6" order="110">
+                <widget type="text" fieldname="lugar_destino" maxlength="150" required="true"/>
+            </column>
+        </group>
+        <group name="drivers" title="drivers" numcolumns="12">
+            <column name="driver-1" title="driver-1" numcolumns="4" order="100">
+                <widget type="text" fieldname="conductor1" maxlength="150" required="true" icon="fa-solid fa-user"/>
+            </column>
+            <column name="driver-1-id" title="driver-1-id" numcolumns="2" order="110">
+                <widget type="text" fieldname="dni1" maxlength="20" required="true"/>
+            </column>
+            <column name="driver-1-email" title="driver-1-email" numcolumns="3" order="120">
+                <widget type="email" fieldname="email1" maxlength="150" required="true" icon="fa-solid fa-envelope"/>
+            </column>
+            <column name="driver-2" title="driver-2" numcolumns="2" order="130">
+                <widget type="text" fieldname="conductor2" maxlength="150"/>
+            </column>
+            <column name="driver-2-id" title="driver-2-id" numcolumns="1" order="140">
+                <widget type="text" fieldname="dni2" maxlength="20"/>
+            </column>
+        </group>
+        <group name="service-type" title="service-type" numcolumns="12">
+            <column name="service-type" title="service-type" numcolumns="6" order="100">
+                <widget type="select" fieldname="tipo_servicio" required="true">
+                    <values title="DISCRECIONAL ORIGEN">discrecional</values>
+                    <values title="DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL">refuerzo_regular_general</values>
+                    <values title="DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL">colaboracion_regular_especial</values>
+                    <values title="TURISTICO ORIGEN-PARADAS-DESTINO">turistico</values>
+                </widget>
+            </column>
+            <column name="service-reference" title="service-reference" numcolumns="6" order="110">
+                <widget type="text" fieldname="referencia_servicio" maxlength="150"/>
+            </column>
+        </group>
+        <group name="itinerary" title="itinerary" numcolumns="12">
+            <column name="origin" title="origin" numcolumns="4" order="100">
+                <widget type="text" fieldname="origen" maxlength="150"/>
+            </column>
+            <column name="stops" title="stops" numcolumns="4" order="110">
+                <widget type="textarea" fieldname="paradas"/>
+            </column>
+            <column name="destination" title="destination" numcolumns="4" order="120">
+                <widget type="text" fieldname="destino" maxlength="150"/>
+            </column>
+        </group>
+        <group name="notes" title="notes" numcolumns="12">
+            <column name="observations" title="observations" numcolumns="6" order="100">
+                <widget type="textarea" fieldname="observaciones"/>
+            </column>
+            <column name="send-error" title="send-error" numcolumns="6" order="110">
+                <widget type="textarea" fieldname="error_envio" readonly="true"/>
+            </column>
+        </group>
+    </columns>
+</view>
+

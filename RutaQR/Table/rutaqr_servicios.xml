@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<table>
+    <column>
+        <name>id</name>
+        <type>serial</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>codigo</name>
+        <type>character varying(30)</type>
+    </column>
+    <column>
+        <name>fecha</name>
+        <type>date</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>matricula</name>
+        <type>character varying(20)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>empresa_transportista</name>
+        <type>character varying(150)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>cif_transportista</name>
+        <type>character varying(20)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>empresa_contratante</name>
+        <type>character varying(150)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>cif_contratante</name>
+        <type>character varying(20)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>lugar_salida</name>
+        <type>character varying(150)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>lugar_destino</name>
+        <type>character varying(150)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>conductor1</name>
+        <type>character varying(150)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>dni1</name>
+        <type>character varying(20)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>email1</name>
+        <type>character varying(150)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>conductor2</name>
+        <type>character varying(150)</type>
+    </column>
+    <column>
+        <name>dni2</name>
+        <type>character varying(20)</type>
+    </column>
+    <column>
+        <name>tipo_servicio</name>
+        <type>character varying(60)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>referencia_servicio</name>
+        <type>character varying(150)</type>
+    </column>
+    <column>
+        <name>origen</name>
+        <type>character varying(150)</type>
+    </column>
+    <column>
+        <name>paradas</name>
+        <type>text</type>
+    </column>
+    <column>
+        <name>destino</name>
+        <type>character varying(150)</type>
+    </column>
+    <column>
+        <name>observaciones</name>
+        <type>text</type>
+    </column>
+    <column>
+        <name>qr</name>
+        <type>character varying(255)</type>
+    </column>
+    <column>
+        <name>pdf</name>
+        <type>character varying(255)</type>
+    </column>
+    <column>
+        <name>enviado</name>
+        <type>boolean</type>
+        <default>false</default>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>fecha_envio</name>
+        <type>timestamp</type>
+    </column>
+    <column>
+        <name>error_envio</name>
+        <type>text</type>
+    </column>
+    <constraint>
+        <name>rutaqr_servicios_pkey</name>
+        <type>PRIMARY KEY (id)</type>
+    </constraint>
+    <constraint>
+        <name>ca_rutaqr_servicios_codigo</name>
+        <type>UNIQUE (codigo)</type>
+    </constraint>
+</table>

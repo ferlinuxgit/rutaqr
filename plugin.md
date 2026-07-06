@@ -1,353 +1,752 @@
-RutaQR_especificacion_completa.md
-# RutaQR — Especificación funcional y técnica del plugin
+# RutaQR - Especificacion funcional y tecnica del plugin
 
-## 1. Resumen del proyecto
+## 1. Objetivo
 
-**Nombre del plugin:** `RutaQR`  
-**Sistema destino:** FacturaScripts  
-**Versión objetivo de FacturaScripts:** 2026.3  
-**Versión objetivo de PHP:** 8.4.22  
-**Tipo de desarrollo:** Plugin instalable para FacturaScripts  
-**Objetivo principal:** crear, guardar, generar PDF y enviar por correo hojas de servicio de transporte con código QR automático.
+**RutaQR** es un plugin instalable para **FacturaScripts 2026.3** orientado a crear hojas de servicio de transporte con:
 
-RutaQR es un plugin para FacturaScripts pensado para gestionar hojas de servicio de transporte. El usuario podrá crear un servicio mediante un formulario, generar automáticamente un código QR, crear un PDF con todos los datos introducidos, guardar ese PDF en el servidor y enviarlo por correo electrónico al conductor principal en el momento de guardar el registro.
+- Numero de servicio automatico.
+- Codigo QR automatico.
+- Generacion de PDF.
+- Guardado del PDF en el servidor.
+- Envio del PDF por correo electronico al conductor principal.
+- Listado, busqueda, edicion, eliminacion, descarga y reenvio.
 
-El plugin debe funcionar sin modificar el núcleo de FacturaScripts y debe poder instalarse desde el gestor de plugins mediante un archivo comprimido `.zip`.
+El plugin debe funcionar sin modificar el nucleo de FacturaScripts y debe poder instalarse desde el gestor de plugins mediante un archivo `RutaQR.zip`.
 
----
+## 2. Entorno objetivo
 
-## 2. Resumen de la conversación y decisiones tomadas
+| Elemento | Version / valor |
+| --- | --- |
+| Sistema base | FacturaScripts |
+| Version objetivo | 2026.3 |
+| PHP objetivo | 8.4.22 |
+| Tipo de desarrollo | Plugin instalable |
+| Nombre interno | `RutaQR` |
+| Nombre visible | RutaQR |
+| Prefijo de servicios | `RQ` |
 
-Durante la conversación se definió inicialmente la necesidad de crear un formulario para FacturaScripts con un código QR generado automáticamente.
+Archivos de referencia usados para definir la estructura:
 
-Después se añadieron los campos concretos de la hoja de servicio:
+- `CORE-2026.3.zip`
+- `Facturae-3.43.zip`
 
-- Matrícula.
-- Empresa transportista.
-- CIF 1.
-- Empresa contratante.
-- CIF 2.
-- Lugar de salida.
-- Lugar de destino.
-- Fecha de hoy.
-- Conductor 1.
-- DNI conductor 1.
-- Correo electrónico conductor 1.
-- Conductor 2.
-- DNI conductor 2.
-- Discrecional origen.
-- Paradas - destino.
-- Discrecional, servicio regular de uso especial.
-- Turístico origen-paradas-destino.
-- Observaciones.
+El plugin `Facturae-3.43` se toma como referencia de estructura real de plugin de FacturaScripts.
 
-Se acordó que el sistema debía:
+## 3. Alcance de RutaQR v1.0
 
-- Generar el QR automáticamente.
-- Guardar el registro.
-- Generar un PDF.
+RutaQR v1.0 debe incluir exclusivamente:
+
+- Crear hojas de servicio de transporte.
+- Generar un numero de servicio automatico.
+- Generar un codigo QR automatico.
+- Guardar todos los datos del formulario.
+- Crear un PDF con los datos del servicio.
 - Guardar el PDF en el servidor.
-- Enviar el PDF por correo al conductor 1 en el momento de guardar.
+- Enviar el PDF por correo electronico al conductor 1 al crear el servicio.
+- Consultar un listado de servicios.
+- Buscar servicios.
+- Editar servicios existentes.
+- Eliminar servicios.
+- Descargar el PDF generado.
+- Reenviar manualmente el PDF por correo al conductor 1.
 
-El plugin fue nombrado finalmente como **RutaQR**.
+Quedan fuera de la version 1.0:
 
-El usuario indicó:
+- Gestion independiente de empresas.
+- Gestion independiente de conductores.
+- Estadisticas.
+- Firma digital.
+- Adjuntos.
+- Fotos.
+- Geolocalizacion.
+- Exportaciones avanzadas.
+- Paneles graficos.
+- Aplicacion movil independiente.
+- Integraciones externas adicionales.
+
+Nota: el PDF puede incluir espacios visuales para firma manuscrita, pero no se implementara firma digital.
+
+## 4. Nomenclatura
+
+El numero de servicio debe seguir este formato:
 
 ```text
-FacturaScripts: 2026.3
-PHP: 8.4.22
-
-También se aportaron archivos de referencia:
-
-CORE-2026.3.zip
-Facturae-3.43.zip
-
-El archivo Facturae-3.43.zip se tomó como referencia estructural de plugin real de FacturaScripts.
-
-Durante la conversación se propusieron funciones adicionales como estadísticas, firmas, adjuntos, gestión de conductores, empresas reutilizables o geolocalización, pero el usuario indicó expresamente:
-
-no añadir más
-
-Por tanto, el alcance final queda limitado a la versión simple y directa definida en este documento.
-
-3. Alcance definitivo de RutaQR v1.0
-
-RutaQR v1.0 debe incluir exclusivamente estas funciones:
-
-Crear hojas de servicio de transporte.
-Generar un número de servicio automático.
-Generar un código QR automático.
-Guardar todos los datos del formulario.
-Crear un PDF con los datos del servicio.
-Guardar el PDF en el servidor.
-Enviar el PDF por correo electrónico al conductor 1.
-Consultar un listado de servicios.
-Buscar servicios.
-Editar servicios existentes.
-Eliminar servicios.
-Descargar el PDF generado.
-Reenviar el PDF por correo al conductor 1.
-
-No forman parte del alcance v1.0:
-
-Gestión independiente de empresas.
-Gestión independiente de conductores.
-Estadísticas.
-Firma digital.
-Adjuntos.
-Fotos.
-Geolocalización.
-Exportaciones avanzadas.
-Paneles gráficos.
-Aplicación móvil independiente.
-Integraciones externas adicionales.
-4. Entorno técnico
-4.1. Sistema base
-FacturaScripts 2026.3
-PHP 8.4.22
-Base de datos gestionada por FacturaScripts
-Plugin instalable desde el gestor de plugins
-4.2. Instalación esperada
-
-El plugin debe instalarse desde:
-
-Administración → Plugins → Añadir plugin
-
-El archivo instalable esperado será:
-
-RutaQR.zip
-
-Al activarlo, FacturaScripts debe reconocer el plugin y permitir su uso desde el menú correspondiente.
-
-5. Nombre y nomenclatura
-Nombre visible
-RutaQR
-Nombre interno
-RutaQR
-Prefijo de servicios
-RQ
-Formato recomendado del número de servicio
 RQ-YYYYMMDD-XXXXXX
+```
 
 Ejemplo:
 
+```text
 RQ-20260706-000001
+```
 
 Donde:
 
-RQ identifica el módulo RutaQR.
-YYYYMMDD representa la fecha de creación.
-XXXXXX es un contador secuencial con ceros a la izquierda.
-6. Campos del formulario
-6.1. Campos automáticos
-Campo	Descripción	Editable
-ID interno	Identificador interno de base de datos	No
-Nº servicio	Código automático del servicio	No
-QR	Código QR generado automáticamente	No
-Fecha	Fecha actual por defecto	Sí
-PDF	Ruta interna del PDF generado	No
-Enviado	Estado del envío del correo	No
-6.2. Datos principales
-Campo	Tipo	Requerido
-Matrícula	Texto corto	Sí
-Empresa transportista	Texto	Sí
-CIF transportista / CIF 1	Texto corto	Sí
-Empresa contratante	Texto	Sí
-CIF contratante / CIF 2	Texto corto	Sí
-Lugar de salida	Texto	Sí
-Lugar de destino	Texto	Sí
-6.3. Conductor 1
-Campo	Tipo	Requerido
-Conductor 1	Texto	Sí
-DNI conductor 1	Texto corto	Sí
-Correo electrónico conductor 1	Email	Sí
+- `RQ` identifica el modulo RutaQR.
+- `YYYYMMDD` representa la fecha de creacion.
+- `XXXXXX` es un contador secuencial con ceros a la izquierda.
 
-El correo electrónico del conductor 1 es obligatorio porque se utilizará para enviar automáticamente el PDF cuando se guarde el servicio.
+Reglas:
 
-6.4. Conductor 2
-Campo	Tipo	Requerido
-Conductor 2	Texto	No
-DNI conductor 2	Texto corto	No
-6.5. Tipo de servicio
+- El codigo debe ser unico.
+- El codigo no debe cambiar despues de crear el servicio.
+- Debe existir un indice unico en base de datos para evitar duplicados.
+- La clave primaria tecnica debe ser `id`; el campo `codigo` sera el identificador visible.
+- Para evitar carreras entre usuarios, la opcion recomendada es guardar primero el registro con `id` autoincremental y despues generar `codigo` como `RQ-YYYYMMDD-{id con 6 digitos}`.
+- Si se exige contador diario reiniciado cada dia, se debe usar un campo numerico auxiliar con bloqueo e indice unico compuesto por fecha/numero. Para v1.0 se recomienda el contador global basado en `id` por ser mas robusto y simple.
+- En base de datos, `codigo` puede ser temporalmente nulo durante el primer guardado tecnico. Funcionalmente debe quedar informado antes de terminar la creacion del servicio.
+- Si por cualquier motivo no se puede completar `codigo`, no se debe generar QR, PDF ni correo.
 
-El campo tipo_servicio debe permitir seleccionar una única opción entre:
+## 5. Modelo de datos
 
-DISCRECIONAL ORIGEN
-DISCRECIONAL (SERVICIO REGULAR DE USO ESPECIAL)
-TURISTICO ORIGEN-PARADAS-DESTINO
+### 5.1. Tabla principal
 
-Internamente se puede almacenar como:
+```text
+rutaqr_servicios
+```
 
-discrecional
-regular_uso_especial
-turistico
+### 5.2. Campos
 
-Y mostrarse en pantalla y PDF con el texto completo.
+| Campo | Tipo recomendado | Requerido | Descripcion |
+| --- | --- | --- | --- |
+| `id` | serial / integer autoincrement | Si | Identificador interno |
+| `codigo` | varchar(30) | No en primer insert; si tras crear | Numero de servicio automatico |
+| `fecha` | date | Si | Fecha del servicio |
+| `matricula` | varchar(20) | Si | Matricula del vehiculo |
+| `empresa_transportista` | varchar(150) | Si | Empresa transportista |
+| `cif_transportista` | varchar(20) | Si | CIF transportista / CIF 1 |
+| `empresa_contratante` | varchar(150) | Si | Empresa contratante |
+| `cif_contratante` | varchar(20) | Si | CIF contratante / CIF 2 |
+| `lugar_salida` | varchar(150) | Si | Lugar de salida |
+| `lugar_destino` | varchar(150) | Si | Lugar de destino |
+| `conductor1` | varchar(150) | Si | Nombre del conductor principal |
+| `dni1` | varchar(20) | Si | DNI del conductor principal |
+| `email1` | varchar(150) | Si | Email del conductor principal |
+| `conductor2` | varchar(150) | No | Nombre del segundo conductor |
+| `dni2` | varchar(20) | No | DNI del segundo conductor |
+| `tipo_servicio` | varchar(60) | Si | Tipo de servicio normalizado |
+| `referencia_servicio` | varchar(150) | Condicional | Servicio reforzado o transporte de uso especial en colaboracion |
+| `origen` | varchar(150) | No | Origen del itinerario |
+| `paradas` | text | No | Paradas del itinerario |
+| `destino` | varchar(150) | No | Destino del itinerario |
+| `observaciones` | text | No | Observaciones |
+| `qr` | varchar(255) | No | Contenido textual codificado en el QR |
+| `pdf` | varchar(255) | No | Ruta interna del PDF |
+| `enviado` | boolean | Si | Estado del envio por correo |
+| `fecha_envio` | datetime | No | Fecha/hora del ultimo envio correcto |
+| `error_envio` | text | No | Ultimo error de envio, si existe |
 
-6.6. Itinerario
-Campo	Tipo	Requerido
-Origen	Texto	No
-Paradas	Área de texto	No
-Destino	Texto	No
-6.7. Observaciones
-Campo	Tipo	Requerido
-Observaciones	Área de texto largo	No
-7. Flujo funcional principal
-7.1. Crear nuevo servicio
+### 5.3. Indices recomendados
 
-El usuario accede a RutaQR y crea un nuevo servicio.
+- `codigo` como indice unico.
+- `fecha`.
+- `matricula`.
+- `empresa_transportista`.
+- `empresa_contratante`.
+- `conductor1`.
+- `dni1`.
+- `tipo_servicio`.
+- Indice compuesto opcional sobre `fecha` y `id` para listados por fecha.
 
-El formulario debe mostrar:
+Nota sobre `codigo`: el indice unico debe permitir el primer guardado tecnico sin codigo. Tras completar la creacion, el plugin debe guardar siempre un valor unico y no vacio.
 
-Fecha actual.
-Campos editables.
-Botón guardar.
+## 6. Formulario
 
-Al guardar:
+### 6.1. Campos automaticos
 
-Se validan los campos obligatorios.
-Se genera el número de servicio.
-Se guarda el registro en base de datos.
-Se genera el contenido del QR.
-Se genera el QR.
-Se genera el PDF.
-Se guarda el PDF en servidor.
-Se envía el PDF por correo al conductor 1.
-Se actualiza el campo enviado.
-Se muestra confirmación.
-7.2. Editar servicio existente
+| Campo | Editable | Descripcion |
+| --- | --- | --- |
+| ID interno | No | Identificador interno de base de datos |
+| Numero de servicio | No | Codigo automatico del servicio |
+| QR | No | Codigo QR generado automaticamente |
+| Fecha | Si | Fecha actual por defecto |
+| PDF | No | Ruta interna del PDF generado |
+| Enviado | No | Estado del envio del correo |
+
+### 6.2. Datos principales
+
+| Campo | Tipo | Requerido |
+| --- | --- | --- |
+| Matricula | Texto corto | Si |
+| Empresa transportista | Texto | Si |
+| CIF transportista / CIF 1 | Texto corto | Si |
+| Empresa contratante | Texto | Si |
+| CIF contratante / CIF 2 | Texto corto | Si |
+| Lugar de salida | Texto | Si |
+| Lugar de destino | Texto | Si |
+
+### 6.3. Conductor 1
+
+| Campo | Tipo | Requerido |
+| --- | --- | --- |
+| Conductor 1 | Texto | Si |
+| DNI conductor 1 | Texto corto | Si |
+| Correo electronico conductor 1 | Email | Si |
+
+El correo electronico del conductor 1 es obligatorio porque se usa para enviar automaticamente el PDF al crear el servicio.
+
+### 6.4. Conductor 2
+
+| Campo | Tipo | Requerido |
+| --- | --- | --- |
+| Conductor 2 | Texto | No |
+| DNI conductor 2 | Texto corto | No |
+
+### 6.5. Tipo de servicio
+
+El campo `tipo_servicio` debe permitir una unica opcion:
+
+| Valor interno | Texto visible |
+| --- | --- |
+| `discrecional` | DISCRECIONAL ORIGEN |
+| `refuerzo_regular_general` | DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL |
+| `colaboracion_regular_especial` | DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL |
+| `turistico` | TURISTICO ORIGEN-PARADAS-DESTINO |
+
+Campo condicional:
+
+| Campo | Tipo | Requerido |
+| --- | --- | --- |
+| Referencia del servicio/transporte | Texto | Si, solo para `refuerzo_regular_general` y `colaboracion_regular_especial` |
+
+Uso:
+
+- Para `refuerzo_regular_general`, identifica el servicio publico regular de uso general que se refuerza.
+- Para `colaboracion_regular_especial`, identifica el transporte regular de uso especial en cuya prestacion se colabora.
+- Para `discrecional` y `turistico`, queda vacio salvo que el usuario quiera anadir una referencia interna.
+
+### 6.6. Itinerario
+
+| Campo | Tipo | Requerido |
+| --- | --- | --- |
+| Origen | Texto | No |
+| Paradas | Area de texto | No |
+| Destino | Texto | No |
+
+### 6.7. Observaciones
+
+| Campo | Tipo | Requerido |
+| --- | --- | --- |
+| Observaciones | Area de texto largo | No |
+
+## 7. Pantallas
+
+### 7.1. Pantalla de listado
+
+Titulo recomendado:
+
+```text
+RutaQR / Servicios
+```
+
+Columnas recomendadas:
+
+| Columna | Descripcion |
+| --- | --- |
+| Codigo | Numero de servicio |
+| Fecha | Fecha |
+| Matricula | Matricula |
+| Empresa transportista | Empresa transportista |
+| Empresa contratante | Empresa contratante |
+| Conductor 1 | Nombre del conductor principal |
+| Tipo servicio | Tipo de servicio |
+| Enviado | Estado de envio |
+| PDF | Acceso al PDF |
+
+Acciones disponibles:
+
+- Nuevo servicio.
+- Abrir servicio.
+- Eliminar servicio.
+- Descargar PDF.
+- Reenviar correo.
+
+Busqueda por:
+
+- Codigo.
+- Matricula.
+- Empresa transportista.
+- Empresa contratante.
+- Conductor 1.
+- DNI conductor 1.
+- Fecha.
+- Tipo de servicio.
+
+### 7.2. Pantalla de edicion
+
+Titulo recomendado:
+
+```text
+RutaQR / Hoja de servicio
+```
+
+Agrupacion visual:
+
+- Datos del servicio: codigo, fecha, QR, estado de envio.
+- Datos del vehiculo: matricula.
+- Empresas: transportista, CIF, contratante, CIF.
+- Ruta: lugar de salida, lugar de destino.
+- Conductores: conductor 1, DNI, email, conductor 2, DNI.
+- Tipo de servicio: selector con las cuatro opciones normativas permitidas.
+- Referencia del servicio/transporte: visible y obligatorio solo en refuerzo o colaboracion.
+- Itinerario: origen, paradas, destino.
+- Observaciones.
+- PDF y correo: enlace al PDF, descarga y reenvio.
+
+Botones minimos:
+
+- Guardar.
+- Eliminar.
+- Descargar PDF.
+- Reenviar correo.
+
+### 7.3. Pantalla de edicion 10/10
+
+La pantalla de edicion debe estar pensada para trabajo diario: rapida, clara y dificil de romper.
+
+Estructura recomendada, de arriba a abajo:
+
+1. Cabecera de estado.
+2. Datos principales.
+3. Ruta y normativa.
+4. Conductores.
+5. Observaciones.
+6. Acciones.
+
+Cabecera de estado:
+
+| Elemento | Comportamiento |
+| --- | --- |
+| Codigo | Visible, no editable, destacado |
+| Fecha | Visible y editable |
+| QR | Visible si existe `codigo`; si no, mostrar pendiente |
+| PDF | Estado: pendiente, generado, error |
+| Email | Estado: pendiente, enviado, error |
+
+La cabecera debe permitir entender en menos de 5 segundos si el servicio esta completo, si el PDF existe y si el correo fue enviado.
+
+### 7.4. Agrupacion del formulario
+
+Bloque 1: Datos del servicio
+
+- Codigo.
+- Fecha.
+- Estado PDF.
+- Estado email.
+- QR.
+
+Bloque 2: Vehiculo
+
+- Matricula.
+
+Bloque 3: Empresas
+
+- Empresa transportista.
+- CIF transportista.
+- Empresa contratante.
+- CIF contratante.
+
+Bloque 4: Ruta
+
+- Lugar de salida.
+- Lugar de destino.
+
+Bloque 5: Conductores
+
+- Conductor 1.
+- DNI conductor 1.
+- Email conductor 1.
+- Conductor 2.
+- DNI conductor 2.
+
+Bloque 6: Naturaleza del servicio
+
+- Tipo de servicio.
+- Referencia del servicio/transporte.
+
+Regla de usabilidad:
+
+- `referencia_servicio` debe estar oculto o visualmente secundario cuando no aplica.
+- Al seleccionar `refuerzo_regular_general` o `colaboracion_regular_especial`, el campo debe aparecer como obligatorio.
+- Debe mostrarse un texto breve junto al campo indicando que identifica el servicio reforzado o transporte en colaboracion.
+
+Bloque 7: Itinerario
+
+- Origen.
+- Paradas.
+- Destino.
+
+Bloque 8: Observaciones
+
+- Observaciones.
+
+Bloque 9: Acciones
+
+- Guardar.
+- Descargar PDF.
+- Regenerar PDF.
+- Reenviar correo.
+- Eliminar.
+
+### 7.5. Botones y jerarquia de acciones
+
+Boton principal:
+
+- `Guardar y enviar`: se usa al crear un servicio nuevo.
+
+Botones secundarios:
+
+- `Guardar cambios`: se usa al editar un servicio existente.
+- `Descargar PDF`: disponible si existe PDF; si no existe, intenta regenerarlo.
+- `Regenerar PDF`: accion manual para reconstruir el PDF con los datos actuales.
+- `Reenviar correo`: accion manual; nunca automatica tras editar.
+- `Eliminar`: accion destructiva con confirmacion.
+
+Reglas:
+
+- En creacion, el boton principal debe dejar claro que guardara, generara PDF y enviara email.
+- En edicion, el boton principal no debe reenviar email automaticamente.
+- Las acciones secundarias no deben competir visualmente con el guardado.
+- `Eliminar` debe estar separado visualmente de las acciones habituales.
+
+### 7.6. Estados visibles
+
+Estados de PDF:
+
+| Estado | Texto recomendado | Accion disponible |
+| --- | --- | --- |
+| Sin generar | PDF pendiente | Regenerar PDF |
+| Generado | PDF generado | Descargar PDF |
+| Error | Error al generar PDF | Regenerar PDF |
+
+Estados de email:
+
+| Estado | Texto recomendado | Accion disponible |
+| --- | --- | --- |
+| Pendiente | Email pendiente | Reenviar correo |
+| Enviado | Email enviado | Reenviar correo |
+| Error | Error al enviar email | Reenviar correo |
+
+Estados de QR:
+
+| Estado | Texto recomendado | Accion disponible |
+| --- | --- | --- |
+| Sin codigo | QR pendiente | Guardar |
+| Generado | QR generado | Ninguna |
+| Error visual | QR no visible | Regenerar al cargar |
+
+### 7.7. Mensajes al usuario
+
+Al crear correctamente:
+
+```text
+Servicio {codigo} creado. PDF generado y enviado a {email1}.
+```
+
+Si se crea pero falla el email:
+
+```text
+Servicio {codigo} creado. PDF generado, pero no se pudo enviar el email. Puedes reenviarlo desde esta pantalla.
+```
+
+Si se crea pero falla el PDF:
+
+```text
+Servicio {codigo} creado, pero no se pudo generar el PDF. Corrige el problema y pulsa Regenerar PDF.
+```
+
+Al editar:
+
+```text
+Cambios guardados. El PDF se ha actualizado. El email no se ha reenviado automaticamente.
+```
+
+Al reenviar:
+
+```text
+Email reenviado a {email1}.
+```
+
+Si falta un obligatorio:
+
+```text
+Revisa los campos obligatorios marcados.
+```
+
+Si falta `referencia_servicio`:
+
+```text
+Este tipo de servicio requiere identificar el servicio reforzado o transporte en colaboracion.
+```
+
+Si se intenta eliminar antes de un ano:
+
+```text
+Este servicio puede estar dentro del periodo minimo de conservacion de un ano. Confirma que deseas eliminar el registro.
+```
+
+### 7.8. Validaciones de experiencia
+
+Las validaciones deben ser inmediatas y comprensibles:
+
+- Campo obligatorio vacio: marcar campo y mostrar mensaje junto al campo.
+- Email invalido: marcar `email1`.
+- Tipo normativo sin referencia obligatoria: marcar `referencia_servicio`.
+- PDF fallido: no bloquear la ficha; mostrar estado y permitir regenerar.
+- Email fallido: no bloquear la ficha; mostrar estado y permitir reenviar.
+
+No se debe mostrar al usuario un error tecnico sin explicacion operativa. Los detalles tecnicos deben ir a `Tools::log()` y, si procede, a `error_envio`.
+
+### 7.9. Listado 10/10
+
+El listado debe estar optimizado para localizar y actuar rapidamente.
+
+Columnas recomendadas definitivas:
+
+| Columna | Uso |
+| --- | --- |
+| Codigo | Abrir ficha |
+| Fecha | Orden y busqueda |
+| Matricula | Identificacion rapida |
+| Transportista | Contexto |
+| Contratante | Contexto |
+| Conductor 1 | Contacto principal |
+| Tipo | Naturaleza del servicio |
+| PDF | Estado/descarga |
+| Email | Estado/reenvio |
+
+Filtros recomendados:
+
+- Fecha.
+- Tipo de servicio.
+- Enviado.
+- PDF generado.
+
+Acciones por registro:
+
+- Abrir.
+- Descargar PDF.
+- Reenviar correo.
+
+Eliminar desde listado debe evitarse o requerir confirmacion clara.
+
+## 8. Flujo funcional
+
+### 8.1. Crear nuevo servicio
+
+Al abrir un nuevo servicio, el formulario debe mostrar:
+
+- Fecha actual.
+- Campos editables.
+- Boton principal `Guardar y enviar`.
+
+Al pulsar `Guardar y enviar`:
+
+1. Validar campos obligatorios.
+2. Guardar el registro en base de datos para obtener `id`.
+3. Generar el numero de servicio `codigo`.
+4. Guardar el `codigo` en el registro.
+5. Generar el contenido del QR.
+6. Guardar el contenido textual del QR en `qr`.
+7. Generar el PDF usando el QR como imagen bajo demanda.
+8. Guardar el PDF en servidor.
+9. Enviar el PDF por correo al conductor 1.
+10. Actualizar `enviado`, `fecha_envio` y `error_envio`.
+11. Mostrar confirmacion o aviso segun resultado.
+
+Si falla la generacion de `codigo`, el proceso debe detenerse antes de QR, PDF y correo. El registro no debe quedar visible como servicio valido hasta resolver el error.
+
+### 8.2. Editar servicio existente
 
 Al editar un servicio:
 
-Se actualizan los datos.
-Se conserva el número de servicio.
-Se regenera el PDF.
-Se mantiene el QR asociado al servicio.
-El usuario podrá reenviar el correo manualmente.
+- Se actualizan los datos.
+- Se conserva el numero de servicio.
+- Se mantiene el QR asociado al servicio.
+- Se regenera el PDF con los datos actuales.
+- No se reenvia el correo automaticamente.
+- El usuario puede reenviar el correo manualmente.
+- El boton principal debe ser `Guardar cambios`.
+- Debe mostrarse un aviso de que el email no se reenviara automaticamente.
 
-Recomendación: no reenviar automáticamente el correo en cada edición para evitar envíos duplicados accidentales.
+### 8.3. Descargar PDF
 
-7.3. Descargar PDF
-
-Desde la ficha o listado se podrá descargar el PDF.
-
-Si el PDF no existe, el sistema intentará regenerarlo antes de servirlo.
-
-7.4. Reenviar correo
-
-Desde la ficha se podrá reenviar el correo.
+Desde la ficha o el listado se podra descargar el PDF.
 
 Flujo:
 
-Comprobar que existe el PDF.
-Si no existe, regenerarlo.
-Enviar correo al conductor 1.
-Actualizar estado de envío.
-8. Código QR
-8.1. Generación automática
+1. Comprobar si existe el PDF.
+2. Si no existe, intentar regenerarlo.
+3. Si se genera correctamente, entregar el archivo.
+4. Si no se genera, mostrar aviso.
 
-El QR debe generarse automáticamente al guardar el servicio.
+### 8.4. Reenviar correo
 
-8.2. Contenido del QR
+Desde la ficha o el listado se podra reenviar el correo al conductor 1.
 
-Opción recomendada:
+Flujo:
 
-URL de la ficha del servicio en FacturaScripts
+1. Comprobar si existe el PDF.
+2. Si no existe, intentar regenerarlo.
+3. Enviar correo al conductor 1.
+4. Actualizar el estado de envio.
+5. Mostrar confirmacion o aviso.
+
+## 9. Codigo QR
+
+El QR debe ser simple, estable y sin dependencias externas al core.
+
+Decision de v1.0:
+
+- Guardar en base de datos solo el contenido textual del QR.
+- No guardar imagen QR como archivo permanente.
+- Generar la imagen QR bajo demanda para pantalla y PDF.
+- No usar URL privada de FacturaScripts como contenido por defecto.
+
+Contenido recomendado para v1.0:
+
+```text
+RUTAQR|RQ-YYYYMMDD-XXXXXX
+```
 
 Ejemplo:
 
+```text
+RUTAQR|RQ-20260706-000001
+```
+
+Motivos:
+
+- El PDF se enviara al conductor y no se debe asumir que tenga acceso autenticado a FacturaScripts.
+- El codigo escaneado identifica de forma unica la hoja de servicio.
+- El prefijo `RUTAQR|` evita confundir el QR con otros codigos internos.
+- El contenido no expone datos personales, CIF, DNI, email ni rutas privadas.
+
+Alternativa si se desea acceso interno:
+
+```text
 https://dominio.com/facturascripts/EditRutaQR?code=RQ-20260706-000001
+```
 
-Opción alternativa:
+Esta alternativa solo es util si el usuario que escanea el QR tiene permisos para acceder a FacturaScripts.
 
-RQ-20260706-000001
+Persistencia:
 
-La opción recomendada es la URL porque permite abrir directamente la ficha del servicio al escanear.
-
-8.3. Persistencia del QR
-
-El plugin puede guardar:
-
-El contenido codificado.
-La ruta del archivo QR.
-Ambas cosas.
-
-Campo mínimo:
-
-qr
-8.4. Ubicación del QR
+- Guardar el contenido codificado en `qr`.
+- No guardar `qr_path`.
+- No guardar PNG permanente en `MyFiles`.
+- Si se necesita un PNG temporal para el PDF, debe generarse en memoria o en carpeta temporal y eliminarse al terminar.
 
 El QR debe mostrarse:
 
-En la ficha del servicio.
-En el PDF generado.
+- En la ficha del servicio.
+- En el PDF generado.
 
-En el PDF se recomienda colocarlo en la parte superior derecha.
+En la ficha del servicio:
 
-9. Generación del PDF
-9.1. Momento de generación
+- El controlador o una clase auxiliar debe transformar `qr` en una imagen base64 bajo demanda.
+- Si no existe `qr` pero existe `codigo`, se debe regenerar `qr`.
+- Si no existe `codigo`, no se debe mostrar QR.
 
-El PDF debe generarse automáticamente al guardar.
+En el PDF:
 
-También debe poder regenerarse cuando:
+- El QR debe colocarse en la parte superior derecha.
+- Debe incluir debajo el `codigo` en texto legible.
+- Si la imagen QR falla, el PDF puede generarse con el codigo textual y debe mostrarse aviso.
 
-Se edita el servicio.
-Se intenta descargar y no existe.
-Se intenta reenviar por correo y no existe.
-9.2. Nombre del archivo
+Reglas de regeneracion:
+
+- El QR no cambia mientras no cambie `codigo`.
+- Como `codigo` no debe cambiar tras crear, el QR tampoco debe cambiar.
+- Al editar datos del servicio, se regenera PDF pero no se cambia `qr`.
+- Si `qr` esta vacio y `codigo` existe, se reconstruye como `RUTAQR|{codigo}`.
+
+Clase recomendada:
+
+```text
+Lib/RutaQrQr.php
+```
+
+Metodos recomendados:
+
+- `contentFor(RutaQR $service): string`
+- `pngDataUri(string $content): string`
+- `pngBinary(string $content): string`
+
+Errores:
+
+- Si falla la generacion de imagen QR para pantalla, mostrar aviso y mantener el servicio.
+- Si falla la generacion de imagen QR para PDF, generar PDF con `codigo` textual si es posible.
+- Registrar el error con `Tools::log()`.
+
+## 10. Generacion del PDF
+
+El PDF debe generarse automaticamente:
+
+- Al crear el servicio.
+- Al editar el servicio.
+- Al descargar si el archivo no existe.
+- Al reenviar correo si el archivo no existe.
+
+Nombre del archivo:
+
+```text
 RQ-YYYYMMDD-XXXXXX.pdf
-
-Ejemplo:
-
-RQ-20260706-000001.pdf
-9.3. Ruta de almacenamiento
+```
 
 Ruta recomendada:
 
-MyFiles/RutaQR/YYYY/MM/
+```text
+MyFiles/RutaQR/YYYY/MM/RQ-YYYYMMDD-XXXXXX.pdf
+```
 
 Ejemplo:
 
+```text
 MyFiles/RutaQR/2026/07/RQ-20260706-000001.pdf
-9.4. Contenido mínimo del PDF
+```
 
-El PDF debe incluir:
+Contenido minimo:
 
-Título del documento.
-Número de servicio.
-Fecha.
-Código QR.
-Matrícula.
-Empresa transportista.
-CIF transportista.
-Empresa contratante.
-CIF contratante.
-Lugar de salida.
-Lugar de destino.
-Conductor 1.
-DNI conductor 1.
-Correo conductor 1.
-Conductor 2.
-DNI conductor 2.
-Tipo de servicio.
-Origen.
-Paradas.
-Destino.
-Observaciones.
-Espacio para firma del conductor.
-Espacio para firma del cliente.
-Pie de página.
-9.5. Plantilla visual recomendada
+- Titulo del documento.
+- Numero de servicio.
+- Fecha.
+- Codigo QR.
+- Matricula.
+- Empresa transportista.
+- CIF transportista.
+- Empresa contratante.
+- CIF contratante.
+- Lugar de salida.
+- Lugar de destino.
+- Conductor 1.
+- DNI conductor 1.
+- Correo conductor 1.
+- Conductor 2.
+- DNI conductor 2.
+- Tipo de servicio.
+- Referencia del servicio/transporte cuando proceda.
+- Origen.
+- Paradas.
+- Destino.
+- Observaciones.
+- Espacio para firma del conductor.
+- Espacio para firma del cliente.
+- Pie de pagina.
+
+Plantilla visual orientativa:
+
+```text
 ------------------------------------------------------------
                         HOJA DE SERVICIO
                             RUTAQR
 ------------------------------------------------------------
 
-Nº Servicio: RQ-20260706-000001          [ CÓDIGO QR ]
+No Servicio: RQ-20260706-000001          [ CODIGO QR ]
 Fecha: 06/07/2026
 
-DATOS DEL VEHÍCULO
-Matrícula: ______________________________
+DATOS DEL VEHICULO
+Matricula: ______________________________
 
 EMPRESA TRANSPORTISTA
 Empresa: ________________________________
@@ -371,8 +770,11 @@ DNI: ____________________________________
 
 TIPO DE SERVICIO
 [ ] DISCRECIONAL ORIGEN
-[ ] DISCRECIONAL (SERVICIO REGULAR DE USO ESPECIAL)
+[ ] DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL
+[ ] DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL
 [ ] TURISTICO ORIGEN-PARADAS-DESTINO
+
+Referencia servicio/transporte: __________________________
 
 ITINERARIO
 Origen: _________________________________
@@ -393,675 +795,729 @@ _____________________________        _____________________________
 Firma conductor                         Firma cliente
 
 ------------------------------------------------------------
-Documento generado automáticamente por RutaQR
+Documento generado automaticamente por RutaQR
 ------------------------------------------------------------
-10. Envío de correo
-10.1. Destinatario
+```
 
-El PDF se enviará a:
+## 11. Envio de correo
 
-email1
+El PDF se enviara a `email1`, es decir, al correo electronico del conductor 1.
 
-Es decir, al correo electrónico del conductor 1.
+Momento de envio:
 
-10.2. Momento de envío
+- Automaticamente al crear un servicio nuevo.
+- Manualmente cuando el usuario pulse Reenviar correo.
+- No se debe reenviar automaticamente al editar.
 
-El envío se realizará automáticamente al guardar un servicio nuevo.
+Asunto:
 
-10.3. Asunto
+```text
 Hoja de Servicio {codigo}
+```
 
-Ejemplo:
+Cuerpo:
 
-Hoja de Servicio RQ-20260706-000001
-10.4. Cuerpo del correo
-Buenos días,
+```text
+Buenos dias,
 
 Se adjunta la hoja de servicio correspondiente.
 
-Nº de servicio: {codigo}
-Matrícula: {matricula}
+No de servicio: {codigo}
+Matricula: {matricula}
 Fecha: {fecha}
 
 Un saludo.
-10.5. Archivo adjunto
+```
+
+Adjunto:
+
+```text
 {codigo}.pdf
-10.6. Estado del envío
+```
 
-Debe guardarse el estado en:
+Estado:
 
-enviado
+- `enviado = true` si el envio se completa.
+- `enviado = false` si el envio falla o si no existe PDF valido.
 
-Valores posibles:
+Recomendacion tecnica:
 
-true
-false
-11. Listado de servicios
-11.1. Columnas recomendadas
-Columna	Descripción
-Código	Número de servicio
-Fecha	Fecha
-Matrícula	Matrícula
-Empresa transportista	Empresa transportista
-Empresa contratante	Empresa contratante
-Conductor 1	Nombre del conductor principal
-Tipo servicio	Tipo de servicio
-Enviado	Estado de envío
-PDF	Acceso al PDF
-11.2. Acciones disponibles
+- Usar el sistema de correo propio de FacturaScripts siempre que sea posible.
+- Usar PHPMailer solo si no hay una API estable disponible para este caso.
 
-Desde el listado:
+## 12. Validaciones
 
-Nuevo servicio.
-Abrir servicio.
-Eliminar servicio.
-Descargar PDF.
-Reenviar correo.
-11.3. Búsqueda
+Campos obligatorios:
 
-Debe permitir búsqueda por:
+- Matricula.
+- Empresa transportista.
+- CIF transportista.
+- Empresa contratante.
+- CIF contratante.
+- Lugar de salida.
+- Lugar de destino.
+- Conductor 1.
+- DNI conductor 1.
+- Correo electronico conductor 1.
+- Tipo de servicio.
 
-Código.
-Matrícula.
-Empresa transportista.
-Empresa contratante.
-Conductor 1.
-DNI conductor 1.
-Fecha.
-Tipo de servicio.
-12. Validaciones
-12.1. Campos obligatorios
+Validacion de email:
 
-Deben ser obligatorios:
+- `email1` debe tener formato de correo valido.
+- Ejemplo valido: `conductor@empresa.com`.
+- Ejemplos no validos: `conductor`, `conductor@`, `@empresa.com`.
 
-Matrícula.
-Empresa transportista.
-CIF transportista.
-Empresa contratante.
-CIF contratante.
-Lugar de salida.
-Lugar de destino.
-Conductor 1.
-DNI conductor 1.
-Correo electrónico conductor 1.
-Tipo de servicio.
-12.2. Validación de email
+Validacion de tipo de servicio:
 
-El campo email1 debe tener formato válido.
+- Debe coincidir con `discrecional`, `refuerzo_regular_general`, `colaboracion_regular_especial` o `turistico`.
+- Si `tipo_servicio` es `refuerzo_regular_general`, `referencia_servicio` es obligatorio.
+- Si `tipo_servicio` es `colaboracion_regular_especial`, `referencia_servicio` es obligatorio.
+- Si `tipo_servicio` es `discrecional` o `turistico`, `referencia_servicio` es opcional.
+- En servicios `discrecional` y `turistico`, las paradas intermedias realizadas durante el viaje deben poder consignarse en `paradas`.
 
-Ejemplo válido:
+Validacion de PDF:
 
-conductor@empresa.com
+- Si el PDF no se genera, el servicio puede quedar guardado.
+- Debe mostrarse un aviso.
+- No debe intentarse enviar correo sin PDF.
 
-Ejemplos no válidos:
+Validacion de correo:
 
-conductor
-conductor@
-@empresa.com
-12.3. Validación del tipo de servicio
+- Si el correo falla, el servicio queda guardado.
+- El PDF queda guardado si se genero.
+- Se marca `enviado = false`.
+- Se muestra aviso.
+- Se permite reenvio posterior.
 
-Debe coincidir con una de las opciones permitidas:
+## 13. Manejo de errores
 
-discrecional
-regular_uso_especial
-turistico
-12.4. Validación del PDF
+| Caso | Comportamiento esperado |
+| --- | --- |
+| Error al generar QR | Guardar servicio si los datos son validos, mostrar aviso y permitir edicion posterior |
+| Error al generar PDF | Guardar servicio, mostrar aviso y no enviar correo |
+| Error al enviar correo | Guardar servicio, conservar PDF, marcar `enviado = false` y permitir reenvio |
+| PDF inexistente | Intentar regenerar al descargar o reenviar; mostrar error si no se puede regenerar |
 
-Si el PDF no se genera:
+## 14. Estructura recomendada del plugin
 
-El servicio puede quedar guardado.
-Se debe mostrar un aviso.
-No se debe intentar enviar correo sin PDF.
-12.5. Validación del correo
-
-Si el correo falla:
-
-El servicio queda guardado.
-El PDF queda guardado si se generó.
-enviado = false.
-Se muestra aviso.
-Se permite reenvío posterior.
-13. Modelo de datos propuesto
-13.1. Tabla principal
-rutaqr_servicios
-13.2. Campos
-Campo	Tipo recomendado	Descripción
-id	serial / integer autoincrement	Identificador
-codigo	varchar(30)	Número de servicio
-fecha	date	Fecha
-matricula	varchar(20)	Matrícula
-empresa_transportista	varchar(150)	Empresa transportista
-cif_transportista	varchar(20)	CIF transportista
-empresa_contratante	varchar(150)	Empresa contratante
-cif_contratante	varchar(20)	CIF contratante
-lugar_salida	varchar(150)	Lugar de salida
-lugar_destino	varchar(150)	Lugar de destino
-conductor1	varchar(150)	Conductor 1
-dni1	varchar(20)	DNI conductor 1
-email1	varchar(150)	Email conductor 1
-conductor2	varchar(150)	Conductor 2
-dni2	varchar(20)	DNI conductor 2
-tipo_servicio	varchar(60)	Tipo de servicio
-origen	varchar(150)	Origen
-paradas	text	Paradas
-destino	varchar(150)	Destino
-observaciones	text	Observaciones
-qr	varchar(255)	QR
-pdf	varchar(255)	Ruta PDF
-enviado	boolean	Estado envío
-13.3. Índices recomendados
-codigo
-fecha
-matricula
-empresa_transportista
-empresa_contratante
-conductor1
-dni1
-tipo_servicio
-14. Estructura del plugin
+```text
 RutaQR/
-│
-├── Init.php
-├── facturascripts.ini
-├── composer.json
-├── README.md
-│
-├── Controller/
-│   ├── EditRutaQR.php
-│   ├── ListRutaQR.php
-│   ├── GeneratePdf.php
-│   └── SendMail.php
-│
-├── Model/
-│   └── RutaQR.php
-│
-├── Table/
-│   └── RutaQR.xml
-│
-├── View/
-│   ├── EditRutaQR.xml
-│   ├── ListRutaQR.xml
-│   ├── EditRutaQR.html.twig
-│   └── ListRutaQR.html.twig
-│
-├── Lib/
-│   ├── PdfGenerator.php
-│   ├── QrGenerator.php
-│   └── MailGenerator.php
-│
-├── Translation/
-│
-├── Assets/
-│   ├── css/
-│   ├── js/
-│   └── img/
-│
-└── vendor/
-15. Archivos principales
-15.1. facturascripts.ini
+|-- Init.php
+|-- facturascripts.ini
+|-- composer.json
+|-- README.md
+|-- Controller/
+|   |-- EditRutaQR.php
+|   `-- ListRutaQR.php
+|-- Lib/
+|   |-- RutaQrMail.php
+|   |-- RutaQrPdf.php
+|   `-- RutaQrQr.php
+|-- Model/
+|   `-- RutaQR.php
+|-- Table/
+|   `-- rutaqr_servicios.xml
+|-- XMLView/
+|   |-- EditRutaQR.xml
+|   `-- ListRutaQR.xml
+|-- Translation/
+|-- Assets/
+|   |-- css/
+|   |-- js/
+|   `-- img/
+`-- Test/
+```
+
+Notas:
+
+- `XMLView/` se usa para las vistas XML siguiendo la convencion habitual de FacturaScripts.
+- `Table/rutaqr_servicios.xml` debe usar el nombre real de la tabla, igual que hace el core.
+- No hacen falta controladores separados `GeneratePdf.php` y `SendMail.php`: las acciones `download-pdf`, `regenerate-pdf` y `resend-mail` deben resolverse desde `EditRutaQR.php` o `ListRutaQR.php`.
+- Las clases auxiliares de `Lib/` deben concentrar QR, PDF y correo para no sobrecargar el modelo.
+- `vendor/` no debe incluirse si se usan dependencias ya presentes en FacturaScripts.
+- `Test/` es recomendable para pruebas unitarias de modelo, validacion y generacion de rutas.
+
+## 15. Arquitectura tecnica recomendada
+
+### 15.1. Modelo
+
+`Model/RutaQR.php` debe extender `FacturaScripts\Core\Template\ModelClass` y usar `FacturaScripts\Core\Template\ModelTrait`.
+
+Responsabilidades:
+
+- Declarar `tableName()` como `rutaqr_servicios`.
+- Usar `primaryColumn()` por defecto (`id`) o declararla explicitamente como `id`.
+- Limpiar HTML en campos de texto con `Tools::noHtml()`.
+- Validar email con `Validator::email()`.
+- Validar `tipo_servicio` contra los cuatro valores permitidos.
+- Validar `referencia_servicio` como obligatorio solo cuando el tipo sea refuerzo o colaboracion.
+- Generar `codigo` solo en creacion y no modificarlo despues.
+- No enviar correo desde `test()`: las validaciones no deben tener efectos secundarios.
+- No generar PDF ni correo si el modelo no se ha guardado correctamente.
+
+### 15.2. Controladores
+
+`Controller/ListRutaQR.php` debe extender `ListController`.
+
+Responsabilidades:
+
+- Crear una vista de listado con `addView()`.
+- Definir busqueda con `addSearchFields()`.
+- Definir orden por fecha, codigo y matricula.
+- Definir filtros utiles por fecha, tipo de servicio y enviado.
+- Anadir acciones rapidas solo si respetan permisos.
+
+`Controller/EditRutaQR.php` debe extender `EditController`.
+
+Responsabilidades:
+
+- Crear/editar el servicio.
+- Anadir botones mediante `addButton()`:
+  - `download-pdf`.
+  - `regenerate-pdf`.
+  - `resend-mail`.
+- Ejecutar acciones con `execAfterAction()` o `execPreviousAction()` segun corresponda.
+- Usar `Response::download()` para entregar el PDF.
+- Comprobar permisos antes de descargar, regenerar, reenviar o eliminar.
+
+### 15.3. Vistas XML
+
+Las vistas deben estar en `XMLView/`.
+
+Recomendaciones:
+
+- Usar `readonly="true"` o `readonly="dinamic"` en campos automaticos.
+- Usar `required="true"` en obligatorios.
+- Usar `maxlength` coherente con la tabla.
+- Usar widget `select` para `tipo_servicio`.
+- Usar widget `text` para `referencia_servicio`.
+- Usar widget `checkbox` para `enviado`.
+- Usar widget `textarea` para `paradas`, `observaciones` y `error_envio`.
+- En el listado, usar `onclick="EditRutaQR"` en `codigo`.
+
+### 15.4. Tabla XML
+
+La tabla debe declararse como `Table/rutaqr_servicios.xml`.
+
+Debe incluir:
+
+- Clave primaria `id`.
+- `codigo` con restriccion unica.
+- `enviado` con valor por defecto `false`.
+- Campos `fecha`, `fecha_envio`, `qr` textual y ruta de PDF.
+- Campo `referencia_servicio` para los casos normativos de refuerzo/colaboracion.
+- Tipos compatibles con el `DbUpdater` de FacturaScripts.
+
+### 15.5. QR
+
+El core de FacturaScripts 2026.3 ya incluye `chillerlan/php-qrcode`.
+
+Por tanto, `Lib/RutaQrQr.php` debe usar:
+
+```php
+chillerlan\QRCode\QRCode
+chillerlan\QRCode\QROptions
+```
+
+No se debe anadir `endroid/qr-code` salvo que exista una limitacion real.
+
+Regla de simplicidad:
+
+- Persistir solo `qr` como texto.
+- Generar PNG/base64 bajo demanda.
+- No crear ni mantener archivos QR permanentes.
+
+### 15.6. PDF
+
+FacturaScripts incluye generacion PDF nativa mediante `Core\Lib\PDF` y `rospdf/pdf-php`.
+
+Para v1.0 hay dos opciones:
+
+- Opcion recomendada: generar el PDF con la libreria nativa de FacturaScripts para reducir dependencias y mantener estilo de plataforma.
+- Opcion alternativa: usar `dompdf/dompdf` solo si se necesita maquetacion HTML compleja que el PDF nativo no cubra.
+
+La implementacion debe guardar el PDF en `MyFiles/RutaQR/YYYY/MM/` y servirlo con `Response::download()`.
+
+### 15.7. Correo
+
+El core incluye `FacturaScripts\Core\Lib\Email\NewMail`, que internamente usa la configuracion de correo de FacturaScripts y PHPMailer.
+
+`Lib/RutaQrMail.php` debe:
+
+- Usar `FacturaScripts\Dinamic\Lib\Email\NewMail`.
+- Comprobar `canSendMail()` antes de enviar.
+- Usar `to($email)`, `subject($subject)`, `body($body)` y `addAttachment($path, $name)`.
+- Guardar `enviado`, `fecha_envio` y `error_envio`.
+- No incluir PHPMailer directamente como dependencia del plugin.
+
+### 15.8. Rutas de archivos
+
+Rutas recomendadas:
+
+```text
+MyFiles/RutaQR/YYYY/MM/{codigo}.pdf
+```
+
+Reglas:
+
+- Crear carpetas con utilidades del core, por ejemplo `Tools::folder()` o `Tools::folderCheckOrCreate()`.
+- No guardar rutas absolutas en base de datos; guardar rutas relativas a `MyFiles`.
+- Sanitizar nombres de archivo usando el `codigo`.
+- Al eliminar un servicio, decidir si se conserva o elimina el PDF. Recomendacion v1.0: conservarlo salvo que el usuario borre manualmente archivos desde MyFiles.
+
+## 16. Archivos principales
+
+### 16.1. `facturascripts.ini`
+
+```ini
 name = 'RutaQR'
-description = 'Gestión de hojas de servicio con código QR, PDF y envío por correo.'
+description = 'Gestion de hojas de servicio con codigo QR, PDF y envio por correo.'
 version = 1.00
 min_version = 2026.3
-15.2. composer.json
+```
+
+### 16.2. `composer.json`
+
+```json
 {
   "name": "rutaqr/rutaqr",
   "description": "Plugin RutaQR para FacturaScripts",
   "type": "facturascripts-plugin",
-  "require": {
-    "endroid/qr-code": "^6.0",
-    "dompdf/dompdf": "^3.0",
-    "phpmailer/phpmailer": "^6.10"
-  },
   "autoload": {
     "psr-4": {
       "FacturaScripts\\Plugins\\RutaQR\\": ""
     }
   }
 }
-15.3. Init.php
+```
+
+No se declaran dependencias externas iniciales porque FacturaScripts 2026.3 ya incluye QR, PDF y correo suficientes para esta version.
+
+### 16.3. `Init.php`
 
 Responsabilidades:
 
-Inicializar el plugin.
-Cargar autoload si procede.
-Registrar elementos necesarios.
-No modificar el núcleo de FacturaScripts.
-15.4. Model/RutaQR.php
+- Inicializar el plugin.
+- Cargar autoload si procede.
+- Registrar elementos necesarios.
+- No modificar el nucleo de FacturaScripts.
+
+### 16.4. `Model/RutaQR.php`
 
 Responsabilidades:
 
-Representar un servicio.
-Definir tabla asociada.
-Validar datos.
-Generar código automático.
-Preparar QR.
-Disparar generación de PDF.
-Disparar envío de correo en creación.
-15.5. Controller/EditRutaQR.php
+- Representar un servicio.
+- Definir la tabla asociada.
+- Validar datos.
+- Generar el codigo automatico en creacion.
+- Preparar el contenido del QR.
+- Exponer metodos utiles para PDF y correo.
+
+### 16.5. `Controller/EditRutaQR.php`
 
 Responsabilidades:
 
-Crear servicio.
-Editar servicio.
-Guardar datos.
-Mostrar QR.
-Mostrar enlace PDF.
-Reenviar correo.
-Descargar PDF.
-15.6. Controller/ListRutaQR.php
+- Crear servicio.
+- Editar servicio.
+- Guardar datos.
+- Mostrar QR.
+- Mostrar enlace al PDF.
+- Descargar PDF.
+- Reenviar correo.
+
+### 16.6. `Controller/ListRutaQR.php`
 
 Responsabilidades:
 
-Listar servicios.
-Buscar servicios.
-Abrir ficha.
-Acciones rápidas.
-15.7. Lib/QrGenerator.php
+- Listar servicios.
+- Buscar servicios.
+- Abrir ficha.
+- Ejecutar acciones rapidas permitidas.
+
+### 16.7. `Lib/RutaQrQr.php`
 
 Responsabilidades:
 
-Generar contenido QR.
-Crear imagen QR.
-Guardar QR.
-Devolver ruta o contenido.
-15.8. Lib/PdfGenerator.php
+- Generar el contenido QR.
+- Crear imagen QR en memoria o base64 bajo demanda.
+- Devolver contenido, binario PNG o data URI.
+
+### 16.8. `Lib/RutaQrPdf.php`
 
 Responsabilidades:
 
-Recibir modelo RutaQR.
-Renderizar HTML.
-Convertir HTML a PDF.
-Guardar PDF.
-Devolver ruta.
-15.9. Lib/MailGenerator.php
+- Recibir un modelo `RutaQR`.
+- Construir el documento PDF.
+- Guardar PDF.
+- Devolver ruta.
+
+### 16.9. `Lib/RutaQrMail.php`
 
 Responsabilidades:
 
-Preparar asunto.
-Preparar cuerpo.
-Adjuntar PDF.
-Enviar correo al conductor 1.
-Devolver estado.
-16. Pantalla de edición
+- Preparar asunto.
+- Preparar cuerpo.
+- Adjuntar PDF.
+- Enviar correo al conductor 1.
+- Devolver estado de envio.
 
-Título:
+## 17. Dependencias tecnicas
 
-RutaQR / Hoja de servicio
+### 17.1. QR
 
-Secciones:
+Dependencia disponible en el core:
 
-Datos del servicio.
-Empresas.
-Ruta.
-Conductores.
-Tipo de servicio.
-Itinerario.
-Observaciones.
-PDF y correo.
+```text
+chillerlan/php-qrcode
+```
 
-Botones mínimos:
+Uso:
 
-Guardar
-Eliminar
-Descargar PDF
-Reenviar correo
+- Generar PNG.
+- Guardar archivo si procede.
+- Incrustar en PDF.
 
-Debe mostrar:
+### 17.2. PDF
 
-Código del servicio.
-Estado de envío.
-Enlace al PDF.
-QR visible.
-17. Pantalla de listado
+Dependencia disponible en el core:
 
-Título:
+```text
+rospdf/pdf-php
+```
 
-RutaQR / Servicios
+Uso:
 
-Botones:
+- Construir el documento PDF.
+- Guardar archivo.
 
-Nuevo
-Buscar
+Nota: si se usa PDF nativo, no se renderiza HTML con dompdf; se construye el documento con las clases PDF del core.
 
-Acciones por registro:
+### 17.3. Correo
 
-Editar
-Descargar PDF
-Reenviar correo
-Eliminar
-18. Seguridad y permisos
+Opcion preferente:
+
+- `FacturaScripts\Dinamic\Lib\Email\NewMail`.
+
+Opcion alternativa:
+
+- PHPMailer directo, solo si el sistema propio no cubre el caso.
+
+## 18. Mejoras para un plugin 10/10
+
+Para que RutaQR sea un plugin solido y mantenible, se recomiendan estas mejoras tecnicas dentro del mismo alcance funcional:
+
+### 18.1. Reducir dependencias externas
+
+No incorporar librerias duplicadas si el core ya cubre la necesidad:
+
+- QR: usar `chillerlan/php-qrcode`.
+- Correo: usar `NewMail`.
+- PDF: usar PDF nativo de FacturaScripts salvo que se confirme que no alcanza para la plantilla.
+
+Esto mejora instalacion, compatibilidad y mantenimiento.
+
+### 18.2. Separar efectos secundarios
+
+El guardado del modelo, la generacion de PDF y el envio de correo deben estar separados:
+
+- El modelo valida y guarda datos.
+- `RutaQrQr` genera QR.
+- `RutaQrPdf` genera PDF.
+- `RutaQrMail` envia correo.
+- El controlador coordina acciones y permisos.
+
+Asi se pueden reintentar PDF/correo sin duplicar servicios ni romper datos.
+
+### 18.3. Control de estados
+
+El plugin debe distinguir estos estados:
+
+- Servicio guardado sin PDF.
+- Servicio guardado con PDF.
+- Servicio con QR textual generado.
+- Servicio con QR textual pendiente de reconstruir.
+- Correo enviado correctamente.
+- Correo fallido con PDF disponible.
+- PDF fallido y correo no intentado.
+
+El usuario debe poder recuperarse desde la pantalla de edicion con `regenerate-pdf` o `resend-mail`.
+
+### 18.4. Permisos
+
+Acciones recomendadas:
+
+- Ver/listar: permiso de lectura.
+- Crear/editar/regenerar PDF/reenviar correo: permiso de edicion.
+- Descargar PDF: permiso de exportacion o lectura, segun se decida antes de implementar.
+- Eliminar: permiso de eliminacion.
+
+Recomendacion: usar permiso de exportacion para descargar PDF, porque el core ya diferencia exportar/imprimir de ver datos.
+
+### 18.5. Trazabilidad
+
+Sin convertir el plugin en un sistema complejo, conviene registrar:
+
+- `fecha_envio` del ultimo envio correcto.
+- `error_envio` del ultimo fallo.
+- Logs con `Tools::log()` en fallos de QR, PDF y correo.
+
+Esto facilita soporte sin anadir pantallas nuevas.
+
+### 18.6. Pruebas minimas de calidad
+
+Antes de considerar el plugin terminado:
+
+- Probar instalacion desde ZIP.
+- Probar activacion/desactivacion.
+- Probar que el formulario se entiende sin instrucciones externas.
+- Probar que los bloques se rellenan en orden natural.
+- Probar que la cabecera de estado resume correctamente codigo, QR, PDF y email.
+- Probar creacion con datos validos.
+- Probar que `codigo` se genera tras obtener `id`.
+- Probar que `qr` contiene `RUTAQR|{codigo}`.
+- Probar que el QR no cambia al editar el servicio.
+- Probar que el QR no contiene DNI, CIF, email ni rutas internas.
+- Probar validaciones de obligatorios.
+- Probar email invalido.
+- Probar PDF regenerado tras borrarlo del disco.
+- Probar reenvio con correo configurado.
+- Probar reenvio con correo mal configurado.
+- Probar permisos de usuario sin exportacion.
+- Probar eliminacion.
+- Probar que no se envia correo automaticamente al editar.
+- Probar que los mensajes permiten saber que hacer despues de un fallo.
+
+### 18.7. Riesgos principales
+
+| Riesgo | Mitigacion |
+| --- | --- |
+| Duplicado de codigo por guardados simultaneos | Usar `id` autoincremental para construir `codigo` e indice unico |
+| Correo mal configurado | Comprobar `NewMail::canSendMail()` y guardar `error_envio` |
+| PDF no generado | Guardar servicio igualmente y permitir `regenerate-pdf` |
+| QR inaccesible para conductor | QR con codigo interno por defecto, no URL privada |
+| QR con datos sensibles | Guardar solo `RUTAQR|{codigo}` |
+| Archivos QR acumulados | No persistir imagen QR, generarla bajo demanda |
+| Dependencias duplicadas en ZIP | Reutilizar librerias del core |
+| Descarga sin permisos | Comprobar permisos antes de servir archivo |
+| Rutas absolutas no portables | Guardar rutas relativas a `MyFiles` |
+| Ediciones con correos duplicados | No enviar automaticamente al editar |
+
+## 19. Cumplimiento normativo de hoja de ruta
+
+RutaQR se disena para cubrir los datos minimos exigidos para la hoja de ruta en transporte publico de viajeros por carretera.
+
+### 19.1. Datos minimos exigidos y cobertura
+
+| Requisito | Campo RutaQR |
+| --- | --- |
+| Nombre de la empresa transportista | `empresa_transportista` |
+| NIF/CIF de la empresa transportista | `cif_transportista` |
+| Nombre de la persona, empresa o entidad contratante | `empresa_contratante` |
+| NIF/CIF de la persona, empresa o entidad contratante | `cif_contratante` |
+| Origen del servicio | `origen` y/o `lugar_salida` |
+| Destino del servicio | `destino` y/o `lugar_destino` |
+| Fecha de realizacion del servicio | `fecha` |
+| Paradas intermedias cuando proceda | `paradas` |
+| Matricula del autobus | `matricula` |
+| Nombre del conductor | `conductor1` |
+| NIF/DNI del conductor | `dni1` |
+| Naturaleza del servicio | `tipo_servicio` |
+| Servicio reforzado o transporte en colaboracion cuando proceda | `referencia_servicio` |
+
+### 19.2. Naturaleza del servicio
+
+RutaQR debe contemplar las cuatro clases:
+
+- `discrecional`: servicio discrecional.
+- `refuerzo_regular_general`: servicio discrecional prestado como refuerzo de un servicio publico regular de uso general.
+- `colaboracion_regular_especial`: servicio discrecional prestado como colaboracion en transporte regular de uso especial.
+- `turistico`: servicio turistico.
+
+Reglas:
+
+- Si el tipo es `refuerzo_regular_general`, `referencia_servicio` debe identificar el servicio que se refuerza.
+- Si el tipo es `colaboracion_regular_especial`, `referencia_servicio` debe identificar el transporte en cuya prestacion se colabora.
+- Si el tipo es `discrecional` o `turistico`, `paradas` debe permitir consignar las paradas intermedias realizadas durante el viaje.
+
+### 19.3. Registro electronico
+
+La hoja de ruta puede consistir en un registro electronico si los datos pueden transformarse en signos de escritura legibles y se cumplen las condiciones aplicables.
+
+RutaQR lo cubre mediante:
+
+- Registro en base de datos.
+- PDF legible generado desde los datos guardados.
+- Descarga del PDF desde la ficha/listado.
+- Conservacion del PDF en `MyFiles/RutaQR/YYYY/MM/`.
+
+### 19.4. Conservacion
+
+La empresa transportista debe conservar las hojas de ruta durante al menos un ano desde la fecha de realizacion del servicio.
+
+Reglas de RutaQR:
+
+- No eliminar automaticamente servicios ni PDFs antes de un ano.
+- Si un usuario elimina un servicio antes de un ano, debe mostrarse confirmacion clara.
+- Recomendacion v1.0: al eliminar el registro, conservar el PDF en `MyFiles` salvo decision expresa del usuario.
+- La busqueda/listado debe permitir localizar servicios historicos dentro del periodo de conservacion.
+
+### 19.5. Limite de cumplimiento
+
+RutaQR puede generar una hoja de ruta alineada con los datos exigidos, pero el cumplimiento final tambien depende de:
+
+- Que el usuario rellene datos reales y correctos.
+- Que el PDF o registro electronico este disponible cuando proceda.
+- Que la empresa conserve los documentos durante el plazo exigido.
+- Que la configuracion de FacturaScripts, permisos y copias de seguridad no impida acceder a los registros.
+
+## 20. Seguridad y permisos
 
 El plugin debe respetar el sistema de usuarios y permisos de FacturaScripts.
 
-Como mínimo:
+Reglas minimas:
 
-Usuarios con acceso pueden ver servicios.
-Usuarios con edición pueden crear o modificar.
-Usuarios con eliminación pueden borrar.
+- Usuarios con acceso pueden ver servicios.
+- Usuarios con permiso de edicion pueden crear o modificar.
+- Usuarios con permiso de eliminacion pueden borrar.
+- No se requiere un sistema de permisos personalizado en v1.0.
 
-No se requiere sistema de permisos personalizado en v1.0.
+Consideracion sobre el QR:
 
-19. Manejo de errores
-Error al generar QR
-Guardar el servicio si los datos son válidos.
-Mostrar aviso.
-Permitir edición posterior.
-Error al generar PDF
-Guardar el servicio.
-Mostrar aviso.
-No enviar correo sin PDF.
-Error al enviar correo
-Guardar servicio.
-Guardar PDF si existe.
-Marcar enviado = false.
-Mostrar aviso.
-Permitir reenvío.
-PDF inexistente
+- En v1.0 el QR solo contiene `RUTAQR|{codigo}`.
+- El QR no concede acceso a FacturaScripts ni abre una vista privada.
+- Si en el futuro se usa una URL interna, el acceso debe quedar protegido por login y permisos.
+- Si se necesita que el conductor pueda abrir informacion sin login, debe implementarse una vista publica especifica. Esa vista publica queda fuera del alcance inicial salvo decision expresa.
 
-Al descargar o reenviar:
-
-Intentar regenerar PDF.
-Continuar si se genera.
-Mostrar error si no se genera.
-20. Criterios de aceptación
-
-RutaQR se considerará funcional cuando:
-
-Se instala desde el gestor de plugins.
-Aparece activo en FacturaScripts.
-Existe acceso al módulo.
-Permite crear hoja de servicio.
-Muestra todos los campos requeridos.
-Genera número de servicio.
-Rellena la fecha actual.
-Genera QR automáticamente.
-Guarda datos en base de datos.
-Genera PDF al guardar.
-Guarda PDF en servidor.
-El PDF contiene todos los datos.
-El PDF incluye QR.
-Envía PDF al conductor 1.
-Lista los servicios.
-Permite editar.
-Permite descargar PDF.
-Permite reenviar correo.
-Permite eliminar.
-Maneja fallo de correo sin perder datos.
-Maneja fallo de PDF con aviso.
-Funciona en FacturaScripts 2026.3 y PHP 8.4.22.
-21. Flujo técnico recomendado
-Guardado
-Usuario pulsa Guardar
-        ↓
-Validar campos
-        ↓
-Generar código RQ
-        ↓
-Guardar registro
-        ↓
-Generar QR
-        ↓
-Generar PDF
-        ↓
-Guardar PDF
-        ↓
-Enviar correo
-        ↓
-Actualizar enviado
-        ↓
-Mostrar resultado
-Reenvío
-Usuario pulsa Reenviar correo
-        ↓
-Comprobar PDF
-        ↓
-Regenerar si no existe
-        ↓
-Enviar correo
-        ↓
-Actualizar estado
-        ↓
-Mostrar resultado
-Descarga
-Usuario pulsa Descargar PDF
-        ↓
-Comprobar PDF
-        ↓
-Regenerar si no existe
-        ↓
-Entregar archivo
-22. Contenido exacto del formulario final
-QR generado automáticamente
-Nº de servicio
-Matrícula
-Empresa transportista
-CIF 1
-Empresa contratante
-CIF 2
-Lugar de salida
-Lugar de destino
-Fecha hoy
-Conductor 1
-DNI C1
-Correo electrónico conductor 1
-Conductor 2
-DNI C2
-DISCRECIONAL ORIGEN
-PARADAS - DESTINO
-DISCRECIONAL (SERVICIO REGULAR DE USO ESPECIAL)
-TURISTICO ORIGEN-PARADAS-DESTINO
-OBSERVACIONES
-
-Normalización recomendada:
-
-qr
-codigo
-matricula
-empresa_transportista
-cif_transportista
-empresa_contratante
-cif_contratante
-lugar_salida
-lugar_destino
-fecha
-conductor1
-dni1
-email1
-conductor2
-dni2
-tipo_servicio
-origen
-paradas
-destino
-observaciones
-23. Diseño recomendado de interfaz
-
-Agrupación visual:
-
-[Datos del servicio]
-Código, Fecha, QR
-
-[Datos del vehículo]
-Matrícula
-
-[Empresas]
-Transportista, CIF
-Contratante, CIF
-
-[Ruta]
-Lugar salida, Lugar destino
-
-[Conductores]
-Conductor 1, DNI, Email
-Conductor 2, DNI
-
-[Tipo de servicio]
-Opciones seleccionables
-
-[Itinerario]
-Origen, Paradas, Destino
-
-[Observaciones]
-Texto libre
-
-[Acciones]
-Guardar, Descargar PDF, Reenviar correo
-24. Formato del correo automático
-
-Asunto:
-
-Hoja de Servicio {codigo}
-
-Cuerpo:
-
-Buenos días,
-
-Se adjunta la hoja de servicio correspondiente.
-
-Nº de servicio: {codigo}
-Matrícula: {matricula}
-Fecha: {fecha}
-
-Un saludo.
-
-Adjunto:
-
-{codigo}.pdf
-25. Reglas de negocio
-Cada servicio debe tener código único.
-El código no debe cambiar después de creado.
-El QR identifica de forma única el servicio.
-El PDF se genera con los datos actuales.
-El correo se envía automáticamente en la creación inicial.
-El reenvío se hace mediante acción manual.
-El email del conductor 1 es obligatorio.
-El servicio puede guardarse aunque falle el correo.
-El servicio puede guardarse aunque falle el PDF, mostrando aviso.
-El PDF debe conservarse en servidor.
-26. Dependencias técnicas posibles
-QR
-endroid/qr-code
-
-Uso:
-
-Generar PNG.
-Guardar archivo.
-Incrustar en PDF.
-PDF
-dompdf/dompdf
-
-Uso:
-
-Renderizar HTML.
-Convertir a PDF.
-Guardar archivo.
-Correo
-
-Opciones:
-
-Sistema de correo propio de FacturaScripts.
-PHPMailer.
-SMTP configurado en servidor.
-
-Recomendación: usar el sistema de correo de FacturaScripts si ofrece API estable. Si no, PHPMailer.
-
-27. Instalación prevista
+## 21. Instalacion prevista
 
 Crear carpeta:
 
+```text
 RutaQR/
+```
 
 Comprimir como:
 
+```text
 RutaQR.zip
+```
 
 Instalar desde:
 
-Administración → Plugins → Añadir plugin
+```text
+Administracion -> Plugins -> Anadir plugin
+```
 
 Comprobaciones:
 
-Se crea tabla.
-Aparece menú.
-Se puede crear servicio.
-Se genera QR.
-Se genera PDF.
-Se guarda PDF.
-Se envía correo.
-28. Pruebas recomendadas
-Creación correcta
+- El plugin aparece en el gestor de plugins.
+- El plugin puede activarse.
+- Se crea la tabla.
+- Aparece el acceso al modulo.
+- Se puede crear un servicio.
+- Se genera el QR.
+- Se genera el PDF.
+- Se guarda el PDF.
+- Se envia el correo.
 
-Resultado esperado:
+## 22. Criterios de aceptacion
 
-Servicio creado.
-QR generado.
-PDF creado.
-Correo enviado.
-enviado = true.
-Email inválido
+RutaQR se considerara funcional cuando:
 
-Resultado esperado:
+- Se instala desde el gestor de plugins.
+- Aparece activo en FacturaScripts.
+- Existe acceso al modulo.
+- Permite crear una hoja de servicio.
+- Muestra todos los campos requeridos.
+- Agrupa el formulario en bloques claros.
+- Muestra una cabecera de estado con codigo, QR, PDF y email.
+- Usa `Guardar y enviar` al crear.
+- Usa `Guardar cambios` al editar.
+- Genera numero de servicio.
+- Rellena la fecha actual por defecto.
+- Permite seleccionar las cuatro naturalezas normativas del servicio.
+- Exige `referencia_servicio` en refuerzo de regular general.
+- Exige `referencia_servicio` en colaboracion con regular especial.
+- Permite consignar paradas intermedias.
+- Genera `qr` automaticamente con formato `RUTAQR|{codigo}`.
+- Muestra QR escaneable en la ficha.
+- Incluye QR escaneable en el PDF.
+- No guarda archivos QR permanentes.
+- No incluye datos personales ni rutas privadas en el QR.
+- Guarda datos en base de datos.
+- Genera PDF al guardar.
+- Guarda PDF en servidor.
+- El PDF contiene todos los datos requeridos.
+- El PDF incluye QR.
+- Envia PDF al conductor 1 al crear.
+- Lista los servicios.
+- Permite buscar servicios.
+- Permite editar.
+- Permite descargar PDF.
+- Permite reenviar correo.
+- Permite eliminar.
+- Advierte sobre conservacion minima de un ano si se intenta eliminar.
+- Muestra errores junto al campo afectado cuando sea posible.
+- Muestra mensajes operativos claros en creacion, edicion, fallo de PDF y fallo de email.
+- Maneja fallo de correo sin perder datos.
+- Maneja fallo de PDF con aviso.
+- Funciona en FacturaScripts 2026.3 y PHP 8.4.22.
 
-Validación antes de guardar.
-Campo obligatorio vacío
+## 23. Pruebas recomendadas
 
-Resultado esperado:
+| Prueba | Resultado esperado |
+| --- | --- |
+| Creacion correcta | Servicio creado, QR generado, PDF creado, correo enviado y `enviado = true` |
+| Contenido QR | `qr` contiene exactamente `RUTAQR|{codigo}` |
+| QR sin datos sensibles | El QR no contiene DNI, CIF, email, nombres ni URL privada |
+| QR en ficha | La ficha muestra una imagen QR escaneable generada desde `qr` |
+| QR en PDF | El PDF incluye QR escaneable y el codigo en texto |
+| Edicion con QR | El servicio conserva el mismo `codigo` y el mismo `qr` |
+| QR vacio con codigo | El sistema reconstruye `qr` como `RUTAQR|{codigo}` |
+| Tipo discrecional | Permite guardar sin `referencia_servicio` |
+| Tipo turistico | Permite guardar sin `referencia_servicio` y permite paradas |
+| Refuerzo regular general | Obliga a informar `referencia_servicio` |
+| Colaboracion regular especial | Obliga a informar `referencia_servicio` |
+| PDF normativo | Incluye transportista, CIF, contratante, CIF, origen, destino, fecha, matricula, conductor, DNI, naturaleza y referencia si procede |
+| Conservacion | No hay borrado automatico antes de un ano |
+| Cabecera de estado | La ficha muestra codigo, QR, PDF y email en la parte superior |
+| Crear servicio | El boton principal dice `Guardar y enviar` |
+| Editar servicio | El boton principal dice `Guardar cambios` y no reenvia email |
+| Campo condicional | `referencia_servicio` aparece/queda obligatorio solo cuando procede |
+| Error PDF | El servicio queda guardado y se muestra accion `Regenerar PDF` |
+| Error email | El servicio queda guardado y se muestra accion `Reenviar correo` |
+| Mensajes | Las acciones muestran mensajes comprensibles para el usuario |
+| Email invalido | Validacion antes de guardar |
+| Campo obligatorio vacio | No permite guardar e indica campo faltante |
+| Descarga PDF | PDF descargado con contenido correcto |
+| Reenvio | Correo reenviado con PDF adjunto |
+| Edicion | Cambios guardados, PDF actualizado y codigo intacto |
+| Eliminacion | Servicio eliminado del listado respetando permisos |
+| Fallo de correo | Servicio y PDF conservados, `enviado = false` |
+| Fallo de PDF | Servicio guardado, aviso visible y correo no enviado |
 
-No permite guardar.
-Indica campo faltante.
-Descarga PDF
+## 24. Resultado esperado final
 
-Resultado esperado:
-
-PDF descargado.
-Contenido correcto.
-Reenvío
-
-Resultado esperado:
-
-Correo reenviado con PDF adjunto.
-Edición
-
-Resultado esperado:
-
-Cambios guardados.
-PDF actualizado.
-Código intacto.
-Eliminación
-
-Resultado esperado:
-
-Servicio eliminado del listado.
-Respeta permisos.
-29. Resultado esperado final
-
-Al finalizar el desarrollo debe existir:
-
-RutaQR/
-
-Comprimible como:
-
-RutaQR.zip
+Al finalizar el desarrollo debe existir una carpeta `RutaQR/` comprimible como `RutaQR.zip`.
 
 Ese ZIP debe poder instalarse en FacturaScripts 2026.3.
 
-Una vez instalado, el usuario podrá:
+Una vez instalado, el usuario podra:
 
-Crear una hoja de servicio.
-Rellenar los campos.
-Guardar.
-Obtener QR automático.
-Obtener PDF automático.
-Guardar PDF en servidor.
-Enviar PDF al conductor 1.
-Consultar, editar, descargar y reenviar servicios.
-30. Resumen ejecutivo
+- Crear una hoja de servicio.
+- Rellenar los campos.
+- Guardar.
+- Obtener QR automatico derivado de `codigo`.
+- Ver el QR en ficha y PDF sin guardar imagen QR permanente.
+- Obtener PDF automatico.
+- Obtener una hoja de ruta con los datos minimos normativos.
+- Guardar PDF en servidor.
+- Enviar PDF al conductor 1.
+- Conservar registros/PDF durante al menos un ano salvo accion expresa.
+- Consultar, editar, descargar, reenviar y eliminar servicios.
 
-RutaQR será un plugin sencillo, directo y especializado para FacturaScripts.
+## 25. Resumen ejecutivo
 
-Su objetivo no es convertirse en un sistema completo de gestión de transporte, sino resolver una necesidad concreta:
+RutaQR sera un plugin sencillo, directo y especializado para FacturaScripts.
 
-crear hojas de servicio con QR, generar un PDF oficial, guardarlo en el servidor y enviarlo automáticamente por email al conductor principal.
-
-El alcance final queda cerrado en estas funciones, sin ampliaciones adicionales para la versión 1.0.
+Su objetivo no es convertirse en un sistema completo de gestion de transporte, sino resolver una necesidad concreta: crear hojas de servicio con QR, generar un PDF, guardarlo en el servidor y enviarlo automaticamente por email al conductor principal.

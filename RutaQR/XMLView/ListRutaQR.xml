@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view>
+    <columns>
+        <column name="code" title="code" order="100">
+            <widget type="text" fieldname="codigo" onclick="EditRutaQR"/>
+        </column>
+        <column name="date" title="date" order="110">
+            <widget type="date" fieldname="fecha"/>
+        </column>
+        <column name="license-plate" title="license-plate" order="120">
+            <widget type="text" fieldname="matricula"/>
+        </column>
+        <column name="carrier-company" title="carrier-company" order="130">
+            <widget type="text" fieldname="empresa_transportista"/>
+        </column>
+        <column name="contracting-company" title="contracting-company" order="140">
+            <widget type="text" fieldname="empresa_contratante"/>
+        </column>
+        <column name="driver-1" title="driver-1" order="150">
+            <widget type="text" fieldname="conductor1"/>
+        </column>
+        <column name="service-type" title="service-type" order="160">
+            <widget type="select" fieldname="tipo_servicio">
+                <values title="DISCRECIONAL ORIGEN">discrecional</values>
+                <values title="DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL">refuerzo_regular_general</values>
+                <values title="DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL">colaboracion_regular_especial</values>
+                <values title="TURISTICO ORIGEN-PARADAS-DESTINO">turistico</values>
+            </widget>
+        </column>
+        <column name="sent" title="sent" display="center" order="170">
+            <widget type="checkbox" fieldname="enviado"/>
+        </column>
+        <column name="pdf" title="pdf" order="180">
+            <widget type="text" fieldname="pdf"/>
+        </column>
+    </columns>
+    <rows>
+        <row type="status">
+            <option fieldname="enviado" color="warning" title="email-pending">0</option>
+            <option fieldname="pdf" color="warning" title="pdf-pending"></option>
+        </row>
+    </rows>
+</view>
+

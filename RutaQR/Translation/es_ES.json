@@ -1,0 +1,28 @@
+{
+  "carrier-company": "Empresa transportista",
+  "carrier-tax-id": "CIF transportista",
+  "contracting-company": "Empresa contratante",
+  "contracting-tax-id": "CIF contratante",
+  "departure-place": "Lugar de salida",
+  "destination-place": "Lugar de destino",
+  "download-pdf": "Descargar PDF",
+  "driver-1": "Conductor 1",
+  "driver-1-email": "Email conductor 1",
+  "driver-1-id": "DNI conductor 1",
+  "driver-2": "Conductor 2",
+  "driver-2-id": "DNI conductor 2",
+  "email-pending": "Email pendiente",
+  "generate-pdf": "Regenerar PDF",
+  "itinerary": "Itinerario",
+  "license-plate": "Matricula",
+  "pdf-pending": "PDF pendiente",
+  "resend-mail": "Reenviar correo",
+  "route": "Ruta",
+  "send-date": "Fecha envio",
+  "send-error": "Error envio",
+  "service-reference": "Referencia servicio/transporte",
+  "service-type": "Tipo de servicio",
+  "stops": "Paradas",
+  "vehicle": "Vehiculo"
+}
+

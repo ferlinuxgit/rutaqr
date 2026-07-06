@@ -1,0 +1,23 @@
+# Local FacturaScripts core/reference installs
+core facturascripts 2026.3/
+CORE-2026.3/
+FacturaScripts/
+facturascripts/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Runtime/generated files
+MyFiles/
+Dinamic/
+node_modules/
+vendor/
+
+# Logs/cache/temp
+*.log
+*.tmp
+*.cache
+

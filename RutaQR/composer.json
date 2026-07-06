@@ -1,0 +1,11 @@
+{
+  "name": "rutaqr/rutaqr",
+  "description": "Plugin RutaQR para FacturaScripts",
+  "type": "facturascripts-plugin",
+  "autoload": {
+    "psr-4": {
+      "FacturaScripts\\Plugins\\RutaQR\\": ""
+    }
+  }
+}
+
