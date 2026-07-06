@@ -11,7 +11,7 @@
 - Envio del PDF por correo electronico al conductor principal.
 - Listado, busqueda, edicion, eliminacion, descarga y reenvio.
 
-El plugin debe funcionar sin modificar el nucleo de FacturaScripts y debe poder instalarse desde el gestor de plugins mediante un archivo `RutaQR.zip`.
+El plugin debe funcionar sin modificar el nucleo de FacturaScripts y debe poder instalarse desde el gestor de plugins usando el ZIP descargado directamente desde GitHub.
 
 ## 2. Entorno objetivo
 
@@ -594,45 +594,40 @@ Flujo:
 
 ## 9. Codigo QR
 
-El QR debe ser simple, estable y sin dependencias externas al core.
+El QR debe ser simple, estable y sin dependencias externas al core. Su finalidad operativa es que, al escanearlo, se descargue el mismo PDF de la hoja de servicio.
 
 Decision de v1.0:
 
 - Guardar en base de datos solo el contenido textual del QR.
+- Guardar un token aleatorio persistente en `qr_token`.
 - No guardar imagen QR como archivo permanente.
 - Generar la imagen QR bajo demanda para pantalla y PDF.
-- No usar URL privada de FacturaScripts como contenido por defecto.
+- Usar una URL publica de descarga controlada por token, no una URL privada de edicion.
 
 Contenido recomendado para v1.0:
 
 ```text
-RUTAQR|RQ-YYYYMMDD-XXXXXX
+https://dominio.com/DownloadRutaQR?code=RQ-YYYYMMDD-XXXXXX&token={qr_token}
 ```
 
 Ejemplo:
 
 ```text
-RUTAQR|RQ-20260706-000001
+https://dominio.com/DownloadRutaQR?code=RQ-20260706-000001&token=4f3d...
 ```
 
 Motivos:
 
 - El PDF se enviara al conductor y no se debe asumir que tenga acceso autenticado a FacturaScripts.
-- El codigo escaneado identifica de forma unica la hoja de servicio.
-- El prefijo `RUTAQR|` evita confundir el QR con otros codigos internos.
-- El contenido no expone datos personales, CIF, DNI, email ni rutas privadas.
-
-Alternativa si se desea acceso interno:
-
-```text
-https://dominio.com/facturascripts/EditRutaQR?code=RQ-20260706-000001
-```
-
-Esta alternativa solo es util si el usuario que escanea el QR tiene permisos para acceder a FacturaScripts.
+- El QR debe resolver una accion util: descargar la hoja de servicio en PDF.
+- El token evita que la descarga dependa solo de un codigo secuencial visible.
+- El contenido no expone datos personales, CIF, DNI, email ni rutas fisicas internas del servidor.
+- La URL del sitio configurada en FacturaScripts debe apuntar al dominio real accesible desde el dispositivo que escanea el QR.
 
 Persistencia:
 
 - Guardar el contenido codificado en `qr`.
+- Guardar el token en `qr_token`.
 - No guardar `qr_path`.
 - No guardar PNG permanente en `MyFiles`.
 - Si se necesita un PNG temporal para el PDF, debe generarse en memoria o en carpeta temporal y eliminarse al terminar.
@@ -653,13 +648,14 @@ En el PDF:
 - El QR debe colocarse en la parte superior derecha.
 - Debe incluir debajo el `codigo` en texto legible.
 - Si la imagen QR falla, el PDF puede generarse con el codigo textual y debe mostrarse aviso.
+- Al escanear el QR del PDF debe descargarse ese mismo PDF.
 
 Reglas de regeneracion:
 
 - El QR no cambia mientras no cambie `codigo`.
-- Como `codigo` no debe cambiar tras crear, el QR tampoco debe cambiar.
-- Al editar datos del servicio, se regenera PDF pero no se cambia `qr`.
-- Si `qr` esta vacio y `codigo` existe, se reconstruye como `RUTAQR|{codigo}`.
+- Como `codigo` y `qr_token` no deben cambiar tras crear, el enlace del QR tampoco debe cambiar.
+- Al editar datos del servicio, se regenera PDF conservando `codigo`, `qr_token` y URL del QR.
+- Si `qr` esta vacio y `codigo` existe, se reconstruye como URL de descarga `DownloadRutaQR?code=...&token=...`.
 
 Clase recomendada:
 
@@ -978,7 +974,8 @@ Responsabilidades:
   - `resend-mail`.
 - Ejecutar acciones con `execAfterAction()` o `execPreviousAction()` segun corresponda.
 - Usar `Response::download()` para entregar el PDF.
-- Comprobar permisos antes de descargar, regenerar, reenviar o eliminar.
+- Comprobar permisos antes de descargar desde el panel, regenerar, reenviar o eliminar.
+- Permitir descarga publica desde QR solo cuando `code` y `qr_token` sean validos.
 
 ### 15.3. Vistas XML
 
@@ -1274,9 +1271,10 @@ Antes de considerar el plugin terminado:
 - Probar que la cabecera de estado resume correctamente codigo, QR, PDF y email.
 - Probar creacion con datos validos.
 - Probar que `codigo` se genera tras obtener `id`.
-- Probar que `qr` contiene `RUTAQR|{codigo}`.
+- Probar que `qr` contiene `DownloadRutaQR?code=...&token=...`.
 - Probar que el QR no cambia al editar el servicio.
-- Probar que el QR no contiene DNI, CIF, email ni rutas internas.
+- Probar que el QR no contiene DNI, CIF, email ni rutas fisicas internas.
+- Probar que al escanear el QR se descarga el PDF de esa misma hoja.
 - Probar validaciones de obligatorios.
 - Probar email invalido.
 - Probar PDF regenerado tras borrarlo del disco.
@@ -1294,11 +1292,11 @@ Antes de considerar el plugin terminado:
 | Duplicado de codigo por guardados simultaneos | Usar `id` autoincremental para construir `codigo` e indice unico |
 | Correo mal configurado | Comprobar `NewMail::canSendMail()` y guardar `error_envio` |
 | PDF no generado | Guardar servicio igualmente y permitir `regenerate-pdf` |
-| QR inaccesible para conductor | QR con codigo interno por defecto, no URL privada |
-| QR con datos sensibles | Guardar solo `RUTAQR|{codigo}` |
+| QR inaccesible para conductor | Usar URL publica de descarga con token |
+| QR con datos sensibles | Guardar solo URL de descarga, codigo y token; no datos personales |
 | Archivos QR acumulados | No persistir imagen QR, generarla bajo demanda |
 | Dependencias duplicadas en ZIP | Reutilizar librerias del core |
-| Descarga sin permisos | Comprobar permisos antes de servir archivo |
+| Descarga no autorizada | Exigir `code` y `qr_token` validos antes de servir archivo |
 | Rutas absolutas no portables | Guardar rutas relativas a `MyFiles` |
 | Ediciones con correos duplicados | No enviar automaticamente al editar |
 
@@ -1383,26 +1381,16 @@ Reglas minimas:
 
 Consideracion sobre el QR:
 
-- En v1.0 el QR solo contiene `RUTAQR|{codigo}`.
-- El QR no concede acceso a FacturaScripts ni abre una vista privada.
-- Si en el futuro se usa una URL interna, el acceso debe quedar protegido por login y permisos.
-- Si se necesita que el conductor pueda abrir informacion sin login, debe implementarse una vista publica especifica. Esa vista publica queda fuera del alcance inicial salvo decision expresa.
+- En v1.0 el QR contiene una URL publica de descarga del PDF.
+- La descarga exige `code` y `qr_token`.
+- El QR no abre la ficha privada de FacturaScripts ni concede acceso al panel.
+- El controlador publico solo sirve el PDF si el token coincide con el servicio.
 
 ## 21. Instalacion prevista
 
 Crear carpeta:
 
-```text
-RutaQR/
-```
-
-Comprimir como:
-
-```text
-RutaQR.zip
-```
-
-Instalar desde:
+Descargar el repositorio desde GitHub como ZIP e instalar desde:
 
 ```text
 Administracion -> Plugins -> Anadir plugin
@@ -1439,11 +1427,11 @@ RutaQR se considerara funcional cuando:
 - Exige `referencia_servicio` en refuerzo de regular general.
 - Exige `referencia_servicio` en colaboracion con regular especial.
 - Permite consignar paradas intermedias.
-- Genera `qr` automaticamente con formato `RUTAQR|{codigo}`.
+- Genera `qr` automaticamente como URL de descarga del PDF con token.
 - Muestra QR escaneable en la ficha.
 - Incluye QR escaneable en el PDF.
 - No guarda archivos QR permanentes.
-- No incluye datos personales ni rutas privadas en el QR.
+- No incluye datos personales ni rutas fisicas internas en el QR.
 - Guarda datos en base de datos.
 - Genera PDF al guardar.
 - Guarda PDF en servidor.
@@ -1468,12 +1456,13 @@ RutaQR se considerara funcional cuando:
 | Prueba | Resultado esperado |
 | --- | --- |
 | Creacion correcta | Servicio creado, QR generado, PDF creado, correo enviado y `enviado = true` |
-| Contenido QR | `qr` contiene exactamente `RUTAQR|{codigo}` |
-| QR sin datos sensibles | El QR no contiene DNI, CIF, email, nombres ni URL privada |
+| Contenido QR | `qr` contiene una URL `DownloadRutaQR?code=...&token=...` |
+| QR sin datos sensibles | El QR no contiene DNI, CIF, email, nombres ni rutas fisicas internas |
 | QR en ficha | La ficha muestra una imagen QR escaneable generada desde `qr` |
 | QR en PDF | El PDF incluye QR escaneable y el codigo en texto |
+| Descarga desde QR | Al escanear el QR del PDF se descarga ese mismo PDF |
 | Edicion con QR | El servicio conserva el mismo `codigo` y el mismo `qr` |
-| QR vacio con codigo | El sistema reconstruye `qr` como `RUTAQR|{codigo}` |
+| QR vacio con codigo | El sistema reconstruye `qr` como URL de descarga con token |
 | Tipo discrecional | Permite guardar sin `referencia_servicio` |
 | Tipo turistico | Permite guardar sin `referencia_servicio` y permite paradas |
 | Refuerzo regular general | Obliga a informar `referencia_servicio` |
@@ -1498,9 +1487,7 @@ RutaQR se considerara funcional cuando:
 
 ## 24. Resultado esperado final
 
-Al finalizar el desarrollo debe existir una carpeta `RutaQR/` comprimible como `RutaQR.zip`.
-
-Ese ZIP debe poder instalarse en FacturaScripts 2026.3.
+Al finalizar el desarrollo, la raiz del repositorio debe ser la raiz del plugin. El ZIP descargado desde GitHub debe poder instalarse directamente en FacturaScripts 2026.3.
 
 Una vez instalado, el usuario podra:
 

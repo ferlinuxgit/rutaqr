@@ -38,6 +38,7 @@ class RutaQR extends ModelClass
     public $destino;
     public $observaciones;
     public $qr;
+    public $qr_token;
     public $pdf;
     public $enviado;
     public $fecha_envio;
@@ -108,6 +109,26 @@ class RutaQR extends ModelClass
         return self::serviceTypes()[$this->tipo_servicio] ?? (string)$this->tipo_servicio;
     }
 
+    public function downloadToken(): string
+    {
+        if (empty($this->qr_token)) {
+            $this->qr_token = bin2hex(random_bytes(24));
+        }
+
+        return $this->qr_token;
+    }
+
+    public function pdfDownloadUrl(): string
+    {
+        if (empty($this->codigo)) {
+            return '';
+        }
+
+        return rtrim(Tools::siteUrl(), '/') . '/DownloadRutaQR?code='
+            . rawurlencode($this->codigo)
+            . '&token=' . rawurlencode($this->downloadToken());
+    }
+
     public function ensureCodeAndQr(): bool
     {
         if (empty($this->id)) {
@@ -119,12 +140,14 @@ class RutaQR extends ModelClass
             $this->codigo = 'RQ-' . $date . '-' . str_pad((string)$this->id, 6, '0', STR_PAD_LEFT);
         }
 
-        $this->qr = 'RUTAQR|' . $this->codigo;
+        $this->downloadToken();
+        $this->qr = $this->pdfDownloadUrl();
 
         return static::table()
             ->whereEq(static::primaryColumn(), $this->id)
             ->update([
                 'codigo' => $this->codigo,
+                'qr_token' => $this->qr_token,
                 'qr' => $this->qr,
             ]);
     }
@@ -155,6 +178,7 @@ class RutaQR extends ModelClass
         $this->codigo = null;
         $this->qr = null;
         $this->pdf = null;
+        $this->downloadToken();
         $this->enviado = false;
 
         if (false === parent::saveInsert()) {
@@ -170,9 +194,8 @@ class RutaQR extends ModelClass
             $this->codigo = $this->getOriginal('codigo');
         }
 
-        if (!empty($this->codigo)) {
-            $this->qr = 'RUTAQR|' . $this->codigo;
-        }
+        $this->downloadToken();
+        $this->qr = empty($this->codigo) ? null : $this->pdfDownloadUrl();
 
         if (false === parent::saveUpdate()) {
             return false;
@@ -187,7 +210,7 @@ class RutaQR extends ModelClass
             'codigo', 'matricula', 'empresa_transportista', 'cif_transportista', 'empresa_contratante',
             'cif_contratante', 'lugar_salida', 'lugar_destino', 'conductor1', 'dni1', 'email1',
             'conductor2', 'dni2', 'tipo_servicio', 'referencia_servicio', 'origen', 'destino',
-            'observaciones', 'paradas', 'qr', 'pdf', 'error_envio'
+            'observaciones', 'paradas', 'qr', 'qr_token', 'pdf', 'error_envio'
         ] as $field) {
             $this->{$field} = Tools::noHtml((string)($this->{$field} ?? ''));
         }

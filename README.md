@@ -30,12 +30,16 @@ El core de FacturaScripts se usa solo como referencia local de desarrollo y qued
 
 - Crear hojas de servicio/ruta.
 - Generar codigo automatico `RQ-YYYYMMDD-XXXXXX`.
-- Generar QR seguro con contenido `RUTAQR|{codigo}`.
+- Generar QR seguro con URL publica de descarga del PDF y token no enumerable.
 - Generar PDF con los datos normativos.
 - Guardar PDF en `MyFiles/RutaQR/YYYY/MM/`.
 - Enviar PDF por correo al conductor principal.
 - Descargar, regenerar y reenviar PDF.
 - Buscar y listar servicios.
+
+Al escanear el QR impreso en el PDF se descarga ese mismo PDF mediante `DownloadRutaQR?code=...&token=...`.
+
+Para que el QR funcione desde un movil, la URL del sitio configurada en FacturaScripts debe apuntar al dominio real accesible por el conductor.
 
 ## Compatibilidad
 

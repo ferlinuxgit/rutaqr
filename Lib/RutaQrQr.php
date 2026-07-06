@@ -13,7 +13,11 @@ class RutaQrQr
 {
     public function contentFor(RutaQR $service): string
     {
-        return empty($service->codigo) ? '' : 'RUTAQR|' . $service->codigo;
+        if (!empty($service->qr)) {
+            return $service->qr;
+        }
+
+        return $service->pdfDownloadUrl();
     }
 
     public function pngDataUri(string $content): string
