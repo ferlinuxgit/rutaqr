@@ -21,7 +21,7 @@
         </column>
         <column name="service-type" title="service-type" order="160">
             <widget type="select" fieldname="tipo_servicio">
-                <values title="DISCRECIONAL ORIGEN">discrecional</values>
+                <values title="DISCRECIONAL ORIGEN-PARADAS-DESTINO">discrecional</values>
                 <values title="DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL">refuerzo_regular_general</values>
                 <values title="DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL">colaboracion_regular_especial</values>
                 <values title="TURISTICO ORIGEN-PARADAS-DESTINO">turistico</values>
@@ -41,4 +41,3 @@
         </row>
     </rows>
 </view>
-

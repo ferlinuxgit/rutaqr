@@ -62,11 +62,11 @@ class RutaQrPdf
         $pdf = new Cezpdf('a4', 'portrait');
         $pdf->addInfo('Creator', 'FacturaScripts RutaQR');
         $pdf->addInfo('Producer', 'RutaQR');
-        $pdf->addInfo('Title', 'Hoja de servicio ' . $service->codigo);
+        $pdf->addInfo('Title', 'Hoja de ruta ' . $service->codigo);
         $pdf->tempPath = FS_FOLDER . '/MyFiles/Cache';
         $pdf->ezSetMargins(35, 35, 35, 35);
 
-        $pdf->ezText('HOJA DE SERVICIO', 18, ['justification' => 'center']);
+        $pdf->ezText('HOJA DE RUTA', 18, ['justification' => 'center']);
         $pdf->ezText('RUTAQR', 11, ['justification' => 'center']);
         $pdf->ezText("\n");
 

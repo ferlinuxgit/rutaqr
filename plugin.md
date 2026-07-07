@@ -198,7 +198,7 @@ El campo `tipo_servicio` debe permitir una unica opcion:
 
 | Valor interno | Texto visible |
 | --- | --- |
-| `discrecional` | DISCRECIONAL ORIGEN |
+| `discrecional` | DISCRECIONAL ORIGEN-PARADAS-DESTINO |
 | `refuerzo_regular_general` | DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL |
 | `colaboracion_regular_especial` | DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL |
 | `turistico` | TURISTICO ORIGEN-PARADAS-DESTINO |
@@ -594,7 +594,7 @@ Flujo:
 
 ## 9. Codigo QR
 
-El QR debe ser simple, estable y sin dependencias externas al core. Su finalidad operativa es que, al escanearlo, se descargue el mismo PDF de la hoja de servicio.
+El QR debe ser simple, estable y sin dependencias externas al core. Su finalidad operativa es que, al escanearlo, se descargue el mismo PDF de la hoja de ruta.
 
 Decision de v1.0:
 
@@ -619,7 +619,7 @@ https://dominio.com/DownloadRutaQR?code=RQ-20260706-000001&token=4f3d...
 Motivos:
 
 - El PDF se enviara al conductor y no se debe asumir que tenga acceso autenticado a FacturaScripts.
-- El QR debe resolver una accion util: descargar la hoja de servicio en PDF.
+- El QR debe resolver una accion util: descargar la hoja de ruta en PDF.
 - El token evita que la descarga dependa solo de un codigo secuencial visible.
 - El contenido no expone datos personales, CIF, DNI, email ni rutas fisicas internas del servidor.
 - La URL del sitio configurada en FacturaScripts debe apuntar al dominio real accesible desde el dispositivo que escanea el QR.
@@ -734,7 +734,7 @@ Plantilla visual orientativa:
 
 ```text
 ------------------------------------------------------------
-                        HOJA DE SERVICIO
+                        HOJA DE RUTA
                             RUTAQR
 ------------------------------------------------------------
 
@@ -765,7 +765,7 @@ Conductor 2: ____________________________
 DNI: ____________________________________
 
 TIPO DE SERVICIO
-[ ] DISCRECIONAL ORIGEN
+[ ] DISCRECIONAL ORIGEN-PARADAS-DESTINO
 [ ] DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL
 [ ] DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL
 [ ] TURISTICO ORIGEN-PARADAS-DESTINO
@@ -808,7 +808,7 @@ Momento de envio:
 Asunto:
 
 ```text
-Hoja de Servicio {codigo}
+Hoja de Ruta {codigo}
 ```
 
 Cuerpo:
@@ -816,7 +816,7 @@ Cuerpo:
 ```text
 Buenos dias,
 
-Se adjunta la hoja de servicio correspondiente.
+Se adjunta la hoja de ruta correspondiente.
 
 No de servicio: {codigo}
 Matricula: {matricula}
@@ -1415,7 +1415,7 @@ RutaQR se considerara funcional cuando:
 - Se instala desde el gestor de plugins.
 - Aparece activo en FacturaScripts.
 - Existe acceso al modulo.
-- Permite crear una hoja de servicio.
+- Permite crear una hoja de ruta.
 - Muestra todos los campos requeridos.
 - Agrupa el formulario en bloques claros.
 - Muestra una cabecera de estado con codigo, QR, PDF y email.
@@ -1491,7 +1491,7 @@ Al finalizar el desarrollo, la raiz del repositorio debe ser la raiz del plugin.
 
 Una vez instalado, el usuario podra:
 
-- Crear una hoja de servicio.
+- Crear una hoja de ruta.
 - Rellenar los campos.
 - Guardar.
 - Obtener QR automatico derivado de `codigo`.

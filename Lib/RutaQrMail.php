@@ -25,7 +25,7 @@ class RutaQrMail
         try {
             $mail = NewMail::create()
                 ->to($service->email1, $service->conductor1)
-                ->subject('Hoja de Servicio ' . $service->codigo)
+                ->subject('Hoja de Ruta ' . $service->codigo)
                 ->body($this->body($service))
                 ->addAttachment($pdfPath, $service->codigo . '.pdf');
 
@@ -47,7 +47,7 @@ class RutaQrMail
     private function body(RutaQR $service): string
     {
         return 'Buenos dias,' . "\n\n"
-            . 'Se adjunta la hoja de servicio correspondiente.' . "\n\n"
+            . 'Se adjunta la hoja de ruta correspondiente.' . "\n\n"
             . 'No de servicio: ' . $service->codigo . "\n"
             . 'Matricula: ' . $service->matricula . "\n"
             . 'Fecha: ' . $service->fecha . "\n\n"
