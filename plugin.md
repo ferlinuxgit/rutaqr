@@ -198,7 +198,7 @@ El campo `tipo_servicio` debe permitir una unica opcion:
 
 | Valor interno | Texto visible |
 | --- | --- |
-| `discrecional` | DISCRECIONAL ORIGEN-PARADAS-DESTINO |
+| `discrecional` | DISCRECIONAL |
 | `refuerzo_regular_general` | DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL |
 | `colaboracion_regular_especial` | DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL |
 | `turistico` | TURISTICO ORIGEN-PARADAS-DESTINO |
@@ -765,7 +765,7 @@ Conductor 2: ____________________________
 DNI: ____________________________________
 
 TIPO DE SERVICIO
-[ ] DISCRECIONAL ORIGEN-PARADAS-DESTINO
+[ ] DISCRECIONAL
 [ ] DISCRECIONAL COMO REFUERZO DE SERVICIO PUBLICO REGULAR DE USO GENERAL
 [ ] DISCRECIONAL COMO COLABORACION EN TRANSPORTE REGULAR DE USO ESPECIAL
 [ ] TURISTICO ORIGEN-PARADAS-DESTINO
